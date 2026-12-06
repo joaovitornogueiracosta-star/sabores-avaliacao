@@ -160,6 +160,16 @@
     .ctab td{border:0;padding:3px 0}
     .nav{margin-left:0}
   }
+  td.act{width:1%;white-space:nowrap;text-align:right}
+  .trash{appearance:none;border:1px solid transparent;background:none;color:var(--muted);border-radius:999px;min-width:44px;height:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px}
+  .trash svg{width:20px;height:20px}
+  .trash b{display:none}
+  .trash:hover{color:#b83227;background:#fbeeee}
+  .trash.sure{color:#fff;background:#b83227}.trash.sure b{display:inline}
+  #undo{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:9;background:#2e2320;color:#fff;border-radius:999px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s ease;pointer-events:none}
+  #undo.show{transform:translate(-50%,0);pointer-events:auto}
+  #undo button{appearance:none;border:0;border-radius:999px;background:#f1dcb0;color:#2e2320;font-weight:800;padding:.55em 1.1em;font-size:15px}
+  @media (max-width:640px){.ctab td.act{text-align:left}}
   .adminbtn{appearance:none;border:0;background:none;color:#f1dcb0;opacity:.6;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin-left:8px}
   .adminbtn svg{width:22px;height:22px}
   .adminbtn:active{opacity:1;background:rgba(255,255,255,.12)}
@@ -226,6 +236,7 @@
   <button class="btn ghost" id="pinCancel">Cancelar</button>
 </div>
 
+<div id="undo"><span></span><button>Desfazer</button></div>
 <!-- admin dashboard -->
 <div class="ov" id="admin">
   <div class="dh">
@@ -271,7 +282,7 @@
           <div class="seg" id="cfilt"></div>
           <input class="search" id="csearch" type="search" placeholder="Procurar nos comentários…">
         </div>
-        <table class="ctab"><thead><tr><th>Data</th><th>Avaliação</th><th>Opções escolhidas</th><th>Comentário</th></tr></thead><tbody id="ctbody"></tbody></table>
+        <table class="ctab"><thead><tr><th>Data</th><th>Avaliação</th><th>Opções escolhidas</th><th>Comentário</th><th></th></tr></thead><tbody id="ctbody"></tbody></table>
       </section>
       <section class="card">
         <h3>Definições</h3>
@@ -281,7 +292,7 @@
           <button class="tab" id="kioskOn">Bloquear tablet</button>
           <button class="tab" id="kioskOff">Desbloquear tablet</button>
           <button class="tab" id="demoBtn" style="display:none">Carregar dados de exemplo</button>
-          <button class="tab" id="resetBtn" style="border-color:var(--g1);color:var(--g1)">Apagar dados</button>
+          <button class="tab" id="restoreBtn" style="display:none">Recuperar apagadas</button>
         </div>
         <p class="sub" style="margin-top:10px">Abrir o painel: botão do cadeado no canto superior direito, ou dedo 3 segundos no canto superior esquerdo. PIN inicial: 1234.</p>
         <div class="err" id="admMsg" style="color:#17693a"></div>
@@ -477,7 +488,8 @@
   var cur=[];
   function render(){
     [].forEach.call($("modes").children,function(b){b.classList.toggle("on",b.dataset.m===mode)});
-    var all=load(),p=period(mode,off),v=inP(all,p),s=stats(v);
+    var raw=load(),all=raw.filter(function(x){return !x.del}),nd=raw.length-all.length,p=period(mode,off),v=inP(all,p),s=stats(v);
+    $("restoreBtn").style.display=nd?"":"none";$("restoreBtn").textContent="Recuperar apagadas ("+nd+")";
     $("plabel").textContent=plabel(p);
     $("next").disabled=off===0||mode==="all";$("prev").disabled=mode==="all";
     /* KPIs with change vs previous period */
@@ -558,8 +570,8 @@
     var total=cur.filter(function(x){return x.c}).length;
     $("cmsub").textContent=total?(list.length===total?total+" comentários neste período":list.length+" de "+total+" comentários"):"Sem comentários neste período.";
     $("ctbody").innerHTML=list.length?list.map(function(x){
-      return '<tr><td class="when">'+fmtDay(dayKey(x.t))+' '+hm(x.t)+'</td><td><span class="pill"><i style="background:'+CH[x.r]+'"></i>'+LB[x.r]+'</span></td><td>'+esc((x.why||[]).join(", ")||"—")+'</td><td>'+esc(x.c)+'</td></tr>'}).join("")
-      :'<tr><td colspan="4" class="empty">Nada para mostrar.</td></tr>';
+      return '<tr><td class="when">'+fmtDay(dayKey(x.t))+' '+hm(x.t)+'</td><td><span class="pill"><i style="background:'+CH[x.r]+'"></i>'+LB[x.r]+'</span></td><td>'+esc((x.why||[]).join(", ")||"—")+'</td><td>'+esc(x.c)+'</td><td class="act"><button class="trash" data-t="'+x.t+'" aria-label="Apagar esta avaliação" title="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><b>Apagar?</b></button></td></tr>'}).join("")
+      :'<tr><td colspan="5" class="empty">Nada para mostrar.</td></tr>';
   }
   $("demoBtn").onclick=function(){
     var v=load(),now=Date.now(),L=["Comida","Atendimento","Rapidez","Preço","Ambiente","Música","Quantidade","Limpeza"],F=["Comida","Atendimento","Tempo de espera","Preço","Ruído / Ambiente","Limpeza","Quantidade","Temperatura"];
@@ -571,12 +583,20 @@
   };
   $("admClose").onclick=reset;
   $("pinBtn").onclick=function(){openPin("new")};
-  $("resetBtn").onclick=function(){var b=$("resetBtn");
-    if(b.dataset.c){save([]);render();b.textContent="Apagar dados";delete b.dataset.c;msg("Dados apagados.")}
-    else{b.dataset.c="1";b.textContent="Toque outra vez para confirmar";setTimeout(function(){b.textContent="Apagar dados";delete b.dataset.c},4000)}};
+  /* apagar = esconder (fica recuperável) */
+  function setDel(ts,val){var v=load();v.forEach(function(x){if(ts.indexOf(x.t)>=0){if(val)x.del=Date.now();else delete x.del}});save(v);render()}
+  var undoT=null;
+  function undoBar(ts){var u=$("undo");u.querySelector("span").textContent=ts.length===1?"Avaliação apagada.":ts.length+" avaliações apagadas.";
+    u.classList.add("show");u.onclick=function(){setDel(ts,false);u.classList.remove("show")};
+    clearTimeout(undoT);undoT=setTimeout(function(){u.classList.remove("show")},8000)}
+  $("ctbody").addEventListener("click",function(e){var b=e.target.closest(".trash");if(!b)return;
+    if(!b.classList.contains("sure")){b.classList.add("sure");b.title="Toque outra vez para apagar";
+      setTimeout(function(){b.classList.remove("sure")},3000);return}
+    var t=+b.dataset.t;setDel([t],true);undoBar([t])});
+  $("restoreBtn").onclick=function(){var ts=load().filter(function(x){return x.del}).map(function(x){return x.t});setDel(ts,false);msg(ts.length+" avaliações recuperadas.")};
   $("exportBtn").onclick=function(){
     var lbl={4:"Excelente",3:"Bom",2:"Razoável",1:"Precisa melhorar"},rows=[["Data","Hora","Avaliação","Pontuação (1-4)","Motivo","Comentário"]];
-    load().forEach(function(x){var d=new Date(x.t);rows.push([fmtDay(dayKey(x.t)),d.toTimeString().slice(0,5),lbl[x.r],x.r,(x.why||[]).join(" | "),x.c||""])});
+    load().filter(function(x){return !x.del}).forEach(function(x){var d=new Date(x.t);rows.push([fmtDay(dayKey(x.t)),d.toTimeString().slice(0,5),lbl[x.r],x.r,(x.why||[]).join(" | "),x.c||""])});
     var csv="﻿"+rows.map(function(r){return r.map(function(c){c=String(c);return /[;"\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(";")}).join("\r\n");
     var name="avaliacoes_sabores_davo_"+dayKey(Date.now())+".csv";
     if(bridge&&bridge.saveCsv){msg(bridge.saveCsv(name,csv));return}
