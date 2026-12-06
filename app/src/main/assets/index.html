@@ -10,7 +10,7 @@
     --bg:#fbf6ee; --paper:#ffffff; --wine:#6e1a26; --wine2:#4e111b; --gold:#c9963a;
     --ink:#2e2320; --muted:#7d6e66; --line:#eadfcd;
     --g4:#2f9e44; --g3:#82c341; --g2:#f5a524; --g1:#e03e31;
-    --u:min(1vw,1.6vh); /* base unit that respects both width and height */
+    --u:min(.8vw,1.28vh); /* unidade base (tamanho geral de letras e elementos) */
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
@@ -50,7 +50,7 @@
   .foot{text-align:center;padding:calc(var(--u)*1.4);color:var(--muted);font-family:Georgia,serif;font-style:italic;font-size:max(13px,calc(var(--u)*2))}
 
   @media (orientation:portrait){
-    :root{--u:min(1.25vw,1vh)}
+    :root{--u:min(1vw,.8vh)}
     .faces{grid-template-columns:repeat(2,1fr);width:min(100%,calc(var(--u)*80))}
     .tile svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
     .tag{display:none}
