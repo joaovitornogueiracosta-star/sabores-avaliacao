@@ -2,6 +2,8 @@ package pt.saboresdavo.avaliacao
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityManager
+import android.content.Context
 import android.content.ContentValues
 import android.os.Bundle
 import android.provider.MediaStore
@@ -18,6 +20,24 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    private val prefs by lazy { getSharedPreferences("kiosk", Context.MODE_PRIVATE) }
+    /* fica true quando o admin desbloqueia; volta a bloquear só quando a app for aberta de novo */
+    private var unlockedByAdmin = false
+
+    private fun autoLock() = prefs.getBoolean("autolock", true)
+
+    private fun isLocked(): Boolean {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        return am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+    }
+
+    private fun lockNow() { try { if (!isLocked()) startLockTask() } catch (_: Exception) {} }
+
+    override fun onResume() {
+        super.onResume()
+        // Bloqueia o tablet nesta app logo ao abrir (afixação de ecrã).
+        if (autoLock() && !unlockedByAdmin) web.postDelayed({ lockNow() }, 600)
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,10 +95,16 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface
-        fun lock() = runOnUiThread { try { startLockTask() } catch (_: Exception) {} }
+        fun lock() = runOnUiThread { unlockedByAdmin = false; lockNow() }
 
         @JavascriptInterface
-        fun unlock() = runOnUiThread { try { stopLockTask() } catch (_: Exception) {} }
+        fun unlock() = runOnUiThread { unlockedByAdmin = true; try { stopLockTask() } catch (_: Exception) {} }
+
+        @JavascriptInterface
+        fun getAutoLock(): Boolean = autoLock()
+
+        @JavascriptInterface
+        fun setAutoLock(on: Boolean) { prefs.edit().putBoolean("autolock", on).apply() }
 
         @JavascriptInterface
         fun saveCsv(name: String, content: String): String = try {

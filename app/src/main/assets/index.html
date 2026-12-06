@@ -307,6 +307,7 @@
           <button class="tab" id="pinBtn">Mudar PIN</button>
           <button class="tab" id="kioskOn">Bloquear tablet</button>
           <button class="tab" id="kioskOff">Desbloquear tablet</button>
+          <button class="tab" id="autoLock" style="display:none"></button>
           <button class="tab" id="demoBtn" style="display:none">Carregar dados de exemplo</button>
           <button class="tab" id="restoreBtn" style="display:none">Recuperar apagadas</button>
         </div>
@@ -493,7 +494,7 @@
       h+='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="sc'+i+'"><rect width="'+w.toFixed(2)+'" height="24"/></clipPath></defs><path d="'+P+'" fill="#e6dcc9"/><path d="'+P+'" fill="#e0a526" clip-path="url(#sc'+i+')"/></svg>'}
     return '<div class="stars" role="img" aria-label="'+avg.toFixed(2).replace(".",",")+' de 4 estrelas">'+h+'</div>';
   }
-  function openAdmin(){busy=true;show("admin");$("demoBtn").style.display=bridge?"none":"";render()}
+  function openAdmin(){busy=true;show("admin");syncAuto();$("demoBtn").style.display=bridge?"none":"";render()}
   function msg(t){$("admMsg").textContent=t;setTimeout(function(){$("admMsg").textContent=""},4000)}
   function rows(map,color,base){
     var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]}),mx=ks.length?map[ks[0]]:1;
@@ -661,7 +662,11 @@
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();msg("Ficheiro exportado.");
   };
   $("kioskOn").onclick=function(){if(bridge&&bridge.lock){bridge.lock();msg("Tablet bloqueado nesta app.")}else msg("Só na app Android.")};
-  $("kioskOff").onclick=function(){if(bridge&&bridge.unlock){bridge.unlock();msg("Tablet desbloqueado.")}else msg("Só na app Android.")};
+  function syncAuto(){var b=$("autoLock");if(!(bridge&&bridge.getAutoLock))return;b.style.display="";
+    var on=bridge.getAutoLock();b.classList.toggle("on",on);b.textContent="Bloquear ao abrir a app: "+(on?"Ligado":"Desligado")}
+  $("autoLock").onclick=function(){var on=!bridge.getAutoLock();bridge.setAutoLock(on);syncAuto();
+    msg(on?"O tablet vai bloquear sempre que a app abrir.":"A app já não bloqueia sozinha ao abrir.")};
+  $("kioskOff").onclick=function(){if(bridge&&bridge.unlock){bridge.unlock();msg("Tablet desbloqueado até a app voltar a ser aberta.")}else msg("Só na app Android.")};
   document.addEventListener("contextmenu",function(e){e.preventDefault()});
 })();
 </script>
