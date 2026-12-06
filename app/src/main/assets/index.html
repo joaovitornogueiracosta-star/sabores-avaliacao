@@ -160,6 +160,14 @@
     .ctab td{border:0;padding:3px 0}
     .nav{margin-left:0}
   }
+  .warn{background:#fff8e6;border-color:#f0d08a}
+  .warn h3{color:#7a4b00}
+  .burst{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #f3e2b8}
+  .burst:first-of-type{border-top:0}
+  .burst .bt{flex:1 1 260px;font-size:15px}
+  .burst .bt small{display:block;color:var(--muted);margin-top:2px}
+  .bdel{border-color:#b83227;color:#b83227}.bdel.sure{background:#b83227;color:#fff}
+  tr.flag td.when::after{content:" ⚠️";}
   td.act{width:1%;white-space:nowrap;text-align:right}
   .trash{appearance:none;border:1px solid transparent;background:none;color:var(--muted);border-radius:999px;min-width:44px;height:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px}
   .trash svg{width:20px;height:20px}
@@ -249,6 +257,7 @@
       <div class="nav"><button id="prev" aria-label="Período anterior">‹</button><span id="plabel"></span><button id="next" aria-label="Período seguinte">›</button></div>
     </div>
 
+    <section class="card warn" id="bursts" style="display:none;margin-top:14px"></section>
     <div class="grid" id="kpis"></div>
 
     <div class="grid">
@@ -283,6 +292,13 @@
           <input class="search" id="csearch" type="search" placeholder="Procurar nos comentários…">
         </div>
         <table class="ctab"><thead><tr><th>Data</th><th>Avaliação</th><th>Opções escolhidas</th><th>Comentário</th><th></th></tr></thead><tbody id="ctbody"></tbody></table>
+      </section>
+      <section class="card">
+        <h3>Todas as avaliações</h3>
+        <p class="sub" id="alsub"></p>
+        <div class="row"><div class="seg" id="afilt"></div></div>
+        <table class="ctab"><thead><tr><th>Data</th><th>Avaliação</th><th>Opções escolhidas</th><th>Comentário</th><th></th></tr></thead><tbody id="atbody"></tbody></table>
+        <div class="row" style="justify-content:center;margin-top:10px"><button class="tab" id="amore" style="display:none">Mostrar mais</button></div>
       </section>
       <section class="card">
         <h3>Definições</h3>
@@ -513,7 +529,7 @@
     $("likes").innerHTML=rows(lk,"#17693a",np);
     $("reasons").innerHTML=rows(fx,"#6e1a26",nn);
     trend(v,p,all);
-    cur=v; renderComments();
+    cur=v; renderBursts(v); renderComments(); renderAll();
   }
   /* stacked bars over time */
   function trend(v,p,all){
@@ -563,14 +579,56 @@
     });
     tip.style.display="none";
   }
+  /* ---- rajadas: várias avaliações seguidas com poucos segundos entre elas ---- */
+  var GAP=15e3, MINB=5;
+  function bursts(v){
+    var a=v.filter(function(x){return !x.ok}).sort(function(p,q){return p.t-q.t}),out=[],g=[];
+    a.forEach(function(x){if(g.length&&x.t-g[g.length-1].t>GAP){if(g.length>=MINB)out.push(g);g=[]}g.push(x)});
+    if(g.length>=MINB)out.push(g);
+    return out;
+  }
+  var flagged={};
+  function renderBursts(v){
+    var B=bursts(v),box=$("bursts");flagged={};
+    B.forEach(function(g){g.forEach(function(x){flagged[x.t]=1})});
+    if(!B.length){box.style.display="none";return}
+    box.style.display="";
+    box.innerHTML='<h3>⚠️ Possíveis avaliações a brincar</h3><p class="sub">Várias avaliações seguidas, com menos de 15 segundos entre elas. Confirme se foram clientes a sério antes de apagar.</p>'+
+      B.map(function(g,i){var c={1:0,2:0,3:0,4:0};g.forEach(function(x){c[x.r]++});
+        var a=g[0].t,b=g[g.length-1].t,min=Math.max(1,Math.round((b-a)/6e4));
+        return '<div class="burst"><div class="bt"><b>'+g.length+' avaliações em '+(b-a<6e4?Math.round((b-a)/1e3)+' s':min+' min')+'</b> · '+fmtDay(dayKey(a))+' '+hm(a)+'–'+hm(b)+
+          '<small>'+[4,3,2,1].filter(function(r){return c[r]}).map(function(r){return LB[r]+': '+c[r]}).join(' · ')+'</small></div>'+
+          '<button class="tab" data-ok="'+i+'">Foram clientes</button><button class="tab bdel" data-del="'+i+'">Apagar estas '+g.length+'</button></div>'}).join("");
+    box.onclick=function(e){var d=e.target.closest("[data-del]"),o=e.target.closest("[data-ok]");
+      if(d){if(!d.classList.contains("sure")){d.classList.add("sure");d.dataset.txt=d.textContent;d.textContent="Toque outra vez para apagar";
+          setTimeout(function(){if(d.isConnected){d.classList.remove("sure");d.textContent=d.dataset.txt}},3000);return}
+        var ts=B[+d.dataset.del].map(function(x){return x.t});setDel(ts,true);undoBar(ts)}
+      if(o){var ts2=B[+o.dataset.ok].map(function(x){return x.t}),v2=load();v2.forEach(function(x){if(ts2.indexOf(x.t)>=0)x.ok=1});save(v2);render();msg("Marcadas como clientes.")}
+    };
+  }
+  /* ---- linha de tabela (comentários e todas as avaliações) ---- */
+  function rowHtml(x){
+    return '<tr'+(flagged[x.t]?' class="flag"':'')+'><td class="when">'+fmtDay(dayKey(x.t))+' '+new Date(x.t).toTimeString().slice(0,8)+'</td><td><span class="pill"><i style="background:'+CH[x.r]+'"></i>'+LB[x.r]+'</span></td><td>'+esc((x.why||[]).join(", ")||"—")+'</td><td>'+(x.c?esc(x.c):'<span style="color:var(--muted)">—</span>')+'</td><td class="act"><button class="trash" data-t="'+x.t+'" aria-label="Apagar esta avaliação" title="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><b>Apagar?</b></button></td></tr>';
+  }
+  var af=0,alim=50;
+  [[0,"Todas"],[4,"Excelente"],[3,"Bom"],[2,"Razoável"],[1,"Melhorar"],[9,"⚠️ Rajadas"]].forEach(function(f){
+    var b=document.createElement("button");b.textContent=f[1];b.dataset.f=f[0];
+    b.onclick=function(){af=f[0];alim=50;renderAll()};$("afilt").appendChild(b)});
+  $("amore").onclick=function(){alim+=50;renderAll()};
+  function renderAll(){
+    [].forEach.call($("afilt").children,function(b){b.classList.toggle("on",+b.dataset.f===af)});
+    var list=cur.filter(function(x){return !af||(af===9?flagged[x.t]:x.r===af)}).sort(function(a,b){return b.t-a.t});
+    $("alsub").textContent=cur.length?list.length+(list.length===1?" avaliação":" avaliações")+" neste período"+(list.length>alim?" · a mostrar as "+alim+" mais recentes":""):"Ainda não há avaliações neste período.";
+    $("atbody").innerHTML=list.length?list.slice(0,alim).map(rowHtml).join(""):'<tr><td colspan="5" class="empty">Nada para mostrar.</td></tr>';
+    $("amore").style.display=list.length>alim?"":"none";
+  }
   function renderComments(){
     [].forEach.call($("cfilt").children,function(b){b.classList.toggle("on",+b.dataset.f===cf)});
     var list=cur.filter(function(x){return x.c&&(!cf||x.r===cf)&&(!cq||x.c.toLowerCase().indexOf(cq)>=0||(x.why||[]).join(" ").toLowerCase().indexOf(cq)>=0)})
       .sort(function(a,b){return b.t-a.t});
     var total=cur.filter(function(x){return x.c}).length;
     $("cmsub").textContent=total?(list.length===total?total+" comentários neste período":list.length+" de "+total+" comentários"):"Sem comentários neste período.";
-    $("ctbody").innerHTML=list.length?list.map(function(x){
-      return '<tr><td class="when">'+fmtDay(dayKey(x.t))+' '+hm(x.t)+'</td><td><span class="pill"><i style="background:'+CH[x.r]+'"></i>'+LB[x.r]+'</span></td><td>'+esc((x.why||[]).join(", ")||"—")+'</td><td>'+esc(x.c)+'</td><td class="act"><button class="trash" data-t="'+x.t+'" aria-label="Apagar esta avaliação" title="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><b>Apagar?</b></button></td></tr>'}).join("")
+    $("ctbody").innerHTML=list.length?list.map(rowHtml).join("")
       :'<tr><td colspan="5" class="empty">Nada para mostrar.</td></tr>';
   }
   $("demoBtn").onclick=function(){
@@ -589,7 +647,7 @@
   function undoBar(ts){var u=$("undo");u.querySelector("span").textContent=ts.length===1?"Avaliação apagada.":ts.length+" avaliações apagadas.";
     u.classList.add("show");u.onclick=function(){setDel(ts,false);u.classList.remove("show")};
     clearTimeout(undoT);undoT=setTimeout(function(){u.classList.remove("show")},8000)}
-  $("ctbody").addEventListener("click",function(e){var b=e.target.closest(".trash");if(!b)return;
+  $("admin").addEventListener("click",function(e){var b=e.target.closest(".trash");if(!b)return;
     if(!b.classList.contains("sure")){b.classList.add("sure");b.title="Toque outra vez para apagar";
       setTimeout(function(){b.classList.remove("sure")},3000);return}
     var t=+b.dataset.t;setDel([t],true);undoBar([t])});
