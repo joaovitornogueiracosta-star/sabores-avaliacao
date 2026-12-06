@@ -64,7 +64,12 @@
     padding:calc(var(--u)*2) calc(var(--u)*1);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8);
     font-weight:700;color:var(--ink);font-size:max(14px,calc(var(--u)*2.2))}
   .chip em{font-style:normal;font-size:max(26px,calc(var(--u)*5))}
-  .chip:active{transform:scale(.95);border-color:var(--wine)}
+  .chip:active{transform:scale(.95)}
+  .chip{position:relative}
+  .chip.on{border-color:var(--wine);background:#f8e9ea;color:var(--wine)}
+  .chip.on::after{content:"✓";position:absolute;top:6px;right:9px;width:24px;height:24px;border-radius:50%;background:var(--wine);color:#fff;font-size:14px;line-height:24px}
+  #why .btn,#cmt .btn{font-size:max(18px,calc(var(--u)*2.6));padding:.8em 2em}
+  #whyGo{opacity:.55} #whyGo.ready{opacity:1}
   .skip{appearance:none;border:0;background:none;color:var(--muted);font-weight:700;text-decoration:underline;font-size:max(15px,calc(var(--u)*2.2));padding:10px 20px}
   .timer{width:min(50%,420px);height:5px;border-radius:5px;background:var(--line);overflow:hidden}
   .timer i{display:block;height:100%;width:100%;background:var(--gold)}
@@ -124,16 +129,19 @@
 <!-- follow-up -->
 <div class="ov" id="why">
   <h2 id="whyQ">O que mais gostou?</h2>
-  <p>Toque numa opção (opcional)</p>
+  <p>Pode escolher várias opções (opcional)</p>
   <div class="chips" id="chips"></div>
-  <button class="skip" id="whySkip">Saltar</button>
+  <div class="row" style="justify-content:center;gap:14px">
+    <button class="btn" id="whyGo">Continuar</button>
+    <button class="skip" id="whySkip">Saltar</button>
+  </div>
   <div class="timer"><i id="whyBar"></i></div>
 </div>
 
 <!-- comment -->
 <div class="ov" id="cmt" style="justify-content:flex-start;padding-top:calc(var(--u)*5)">
-  <h2>Quer deixar um comentário?</h2>
-  <p>Escreva o que aconteceu ou o que podemos fazer melhor (opcional).</p>
+  <h2 id="cmtQ">Quer deixar um comentário?</h2>
+  <p id="cmtP">Opcional.</p>
   <textarea id="cmtTxt" maxlength="500" placeholder="Escreva aqui…"></textarea>
   <div class="row" style="justify-content:center;gap:14px">
     <button class="btn" id="cmtSend">Enviar</button>
@@ -201,10 +209,10 @@
   var FIX=[["🍲","Comida"],["🙋","Atendimento"],["⏱️","Tempo de espera"],["💶","Preço"],["🔊","Ruído / Ambiente"],["🧼","Limpeza"],["🥘","Quantidade"],["🌡️","Temperatura"]];
   /* what each face does next */
   var FLOW={
-    4:{q:"Ótimo! O que mais gostou?",list:"likes",thanks:"Ficamos muito contentes! Volte sempre."},
-    3:{q:"Obrigado! O que faltou para ser Excelente?",list:"fix",thanks:"Obrigado! Vamos fazer para que da próxima seja Excelente."},
-    2:{q:"O que podemos fazer melhor?",list:"fix",thanks:"Obrigado pela sinceridade — vamos melhorar."},
-    1:{q:"Diga-nos o que temos de melhorar",list:"fix",comment:true,thanks:"Lamentamos a sua experiência. Obrigado por nos ajudar a melhorar."}
+    4:{q:"Ótimo! O que mais gostou?",list:"likes",cq:"Quer deixar uma mensagem?",cp:"Um elogio, uma sugestão… o que quiser (opcional).",thanks:"Ficamos muito contentes! Volte sempre."},
+    3:{q:"Obrigado! O que faltou para ser Excelente?",list:"fix",cq:"Quer deixar um comentário?",cp:"Diga-nos o que faria a sua próxima visita Excelente (opcional).",thanks:"Obrigado! Vamos fazer para que da próxima seja Excelente."},
+    2:{q:"O que podemos fazer melhor?",list:"fix",cq:"Quer deixar um comentário?",cp:"Conte-nos o que podia ter corrido melhor (opcional).",thanks:"Obrigado pela sinceridade — vamos melhorar."},
+    1:{q:"Diga-nos o que temos de melhorar",list:"fix",cq:"Quer deixar um comentário?",cp:"Escreva o que aconteceu — lemos todos os comentários (opcional).",thanks:"Lamentamos a sua experiência. Obrigado por nos ajudar a melhorar."}
   };
   var KEY="sda_votes_v1", PINKEY="sda_pin_v1", bridge=window.AndroidKiosk||null, mem=[];
   function $(id){return document.getElementById(id)}
@@ -246,24 +254,31 @@
     $("whyQ").textContent=f.q;
     var c=$("chips"); c.innerHTML="";
     list.forEach(function(it){
-      var b=document.createElement("button");b.className="chip";b.innerHTML="<em>"+it[0]+"</em>"+it[1];
-      b.onclick=function(){buzz();pending.why=[it[1]];next()};
+      var b=document.createElement("button");b.className="chip";b.innerHTML="<em>"+it[0]+"</em>"+it[1];b.dataset.v=it[1];
+      b.onclick=function(){buzz();b.classList.toggle("on");syncGo();startBar()};
       c.appendChild(b);
     });
-    show("why");
+    syncGo(); show("why"); startBar();
+  }
+  function picked(){return [].filter.call($("chips").children,function(c){return c.classList.contains("on")}).map(function(c){return c.dataset.v})}
+  function syncGo(){$("whyGo").classList.toggle("ready",picked().length>0)}
+  function startBar(){
     var bar=$("whyBar");bar.style.transition="none";bar.style.width="100%";
     requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transition="width 10s linear";bar.style.width="0%"})});
-    clearTimeout(whyT); whyT=setTimeout(next,10000);
+    clearTimeout(whyT); whyT=setTimeout(next,15000); /* 15s sem tocar: continua sozinho */
   }
-  $("whySkip").onclick=next;
+  $("whyGo").onclick=next;
+  $("whySkip").onclick=function(){[].forEach.call($("chips").children,function(c){c.classList.remove("on")});next()};
   /* after the reason: comment screen only for "Precisa melhorar" */
   var cmtT=null;
   function next(){
     clearTimeout(whyT); if(!pending) return;
-    if(FLOW[pending.r].comment){ $("cmtTxt").value=""; show("cmt"); armCmt(); }
-    else commit();
+    pending.why=picked();
+    var f=FLOW[pending.r];
+    $("cmtQ").textContent=f.cq; $("cmtP").textContent=f.cp; $("cmtTxt").value="";
+    show("cmt"); armCmt();
   }
-  function armCmt(){clearTimeout(cmtT);cmtT=setTimeout(commit,45000)} /* gives up if nobody touches it */
+  function armCmt(){clearTimeout(cmtT);cmtT=setTimeout(commit,30000)} /* gives up if nobody touches it */
   $("cmtTxt").addEventListener("input",armCmt);
   $("cmtTxt").addEventListener("focus",armCmt);
   $("cmtSend").onclick=function(){var t=$("cmtTxt").value.trim(); if(t&&pending) pending.c=t; commit()};
