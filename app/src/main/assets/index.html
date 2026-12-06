@@ -458,12 +458,13 @@
   function inP(v,p){return v.filter(function(x){return x.t>=+p[0]&&x.t<+p[1]})}
   function stats(v){var c={1:0,2:0,3:0,4:0};v.forEach(function(x){c[x.r]++});var n=v.length;
     return {n:n,c:c,sat:n?(c[4]+c[3])/n*100:0,avg:n?v.reduce(function(s,x){return s+x.r},0)/n:0,cm:v.filter(function(x){return x.c}).length}}
-  /* 4 estrelas, arredondadas à meia estrela mais próxima (2,86 → 3; 2,6 → 2,5) */
+  /* 4 estrelas pintadas na proporção exata da média (2,86 → 3.ª estrela 86% pintada) */
   function stars(avg){
-    var r=Math.round(avg*2)/2,P="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z",h="";
-    for(var i=1;i<=4;i++){var f=r>=i?1:r>=i-.5?.5:0;
-      h+='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="sc'+i+'"><rect width="'+(24*f)+'" height="24"/></clipPath></defs><path d="'+P+'" fill="#e6dcc9"/><path d="'+P+'" fill="#e0a526" clip-path="url(#sc'+i+')"/></svg>'}
-    return '<div class="stars" role="img" aria-label="'+r+' de 4 estrelas">'+h+'</div>';
+    var P="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z",h="";
+    for(var i=1;i<=4;i++){var f=Math.max(0,Math.min(1,avg-(i-1)));
+      var w=f>=1?24:f<=0?0:2.5+19*f; /* a estrela ocupa x 2,5–21,5 */
+      h+='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="sc'+i+'"><rect width="'+w.toFixed(2)+'" height="24"/></clipPath></defs><path d="'+P+'" fill="#e6dcc9"/><path d="'+P+'" fill="#e0a526" clip-path="url(#sc'+i+')"/></svg>'}
+    return '<div class="stars" role="img" aria-label="'+avg.toFixed(2).replace(".",",")+' de 4 estrelas">'+h+'</div>';
   }
   function openAdmin(){busy=true;show("admin");$("demoBtn").style.display=bridge?"none":"";render()}
   function msg(t){$("admMsg").textContent=t;setTimeout(function(){$("admMsg").textContent=""},4000)}
