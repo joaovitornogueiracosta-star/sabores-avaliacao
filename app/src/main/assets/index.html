@@ -48,7 +48,7 @@
     :root{--u:min(1.25vw,1vh)}
     .faces{grid-template-columns:repeat(2,1fr);width:min(100%,calc(var(--u)*80))}
     .tile svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
-    .tag{display:none}
+    .tag{display:none} .adminbtn{margin-left:auto}
   }
 
   /* overlays */
@@ -97,21 +97,68 @@
   .err{color:var(--g1);min-height:1.3em;font-weight:700}
   .btn{appearance:none;border:0;border-radius:999px;background:var(--wine);color:#fff;font-weight:800;font-size:17px;padding:.65em 1.6em}
   .btn.ghost{background:transparent;color:var(--wine);border:2px solid var(--wine)}
-  #admin{justify-content:flex-start;overflow:auto;text-align:left;align-items:stretch;user-select:text;padding:24px}
-  .adm{max-width:1000px;width:100%;margin:0 auto}
-  .adm h3{color:var(--wine);margin:22px 0 8px;font-size:18px}
+  /* ---------- dashboard ---------- */
+  #admin{justify-content:flex-start;overflow-y:auto;overflow-x:hidden;text-align:left;align-items:stretch;user-select:text;padding:0;background:#f6f1e8;gap:0}
+  .dh{position:sticky;top:0;z-index:3;background:var(--wine);color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(16px,3vw);border-bottom:3px solid var(--gold)}
+  .dh h2{color:#fff;font-size:22px;margin:0 auto 0 0}
+  .dh .btn{background:#fff;color:var(--wine);padding:.5em 1.3em}
+  .adm{max-width:1180px;width:100%;margin:0 auto;padding:16px max(16px,3vw) 40px}
+  .adm h3{color:var(--wine);margin:0 0 4px;font-size:18px}
+  .adm .sub{color:var(--muted);font-size:14px;margin:0 0 12px}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .tab{appearance:none;border:2px solid var(--wine);background:#fff;color:var(--wine);border-radius:999px;padding:.45em 1.1em;font-weight:700;font-size:16px}
+  .filters{position:sticky;top:62px;z-index:2;background:#f6f1e8;padding:10px 0;border-bottom:1px solid var(--line)}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none;display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{flex:none;appearance:none;border:0;background:none;border-radius:999px;padding:.5em 1.1em;font-weight:700;font-size:15px;color:var(--ink);min-height:40px}
+  .seg button.on{background:var(--wine);color:#fff}
+  .nav{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+  .nav button{appearance:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--wine);font-size:20px;font-weight:800}
+  .nav button:disabled{opacity:.35}
+  .nav span{font-weight:700;min-width:12ch;text-align:center;font-size:15px}
+  .tab{appearance:none;border:2px solid var(--wine);background:#fff;color:var(--wine);border-radius:999px;padding:.45em 1.1em;font-weight:700;font-size:15px;min-height:40px}
   .tab.on{background:var(--wine);color:#fff}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
-  .kpi,.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
-  .kpi b{display:block;font-size:30px;color:var(--wine)} .kpi span{font-size:14px;color:var(--muted)}
-  .dr{display:grid;grid-template-columns:minmax(110px,170px) 1fr 80px;gap:12px;align-items:center;margin:7px 0;font-size:16px}
-  .dt{height:20px;background:#f3ebdd;border-radius:6px;overflow:hidden}.dt i{display:block;height:100%}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:700px){.two{grid-template-columns:1fr}}
-  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:15px}
-  th,td{padding:8px 10px;border-bottom:1px solid #f0e7d6;text-align:center} th{background:#f6eedf;color:var(--wine)}
-  td:first-child,th:first-child{text-align:left}
+  .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;grid-column:span 12;position:relative}
+  .c6{grid-column:span 6} .c3{grid-column:span 3}
+  @media (max-width:820px){.c6{grid-column:span 12}.c3{grid-column:span 6}}
+  .kpi b{display:block;font-size:32px;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+  .kpi span{font-size:14px;color:var(--muted)}
+  .kpi em{display:block;font-style:normal;font-size:13px;margin-top:4px;color:var(--muted)}
+  .kpi em.up{color:#17693a} .kpi em.dn{color:#b83227}
+  .dr{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) 92px;gap:12px;align-items:center;margin:9px 0;font-size:15px}
+  .dr .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dr .v small{color:var(--muted)}
+  .dt{height:22px;background:#f4ede1;border-radius:0 4px 4px 0;overflow:hidden}.dt i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+  .empty{color:var(--muted);font-size:15px;padding:8px 0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--ink);margin-bottom:8px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .chart{position:relative;height:240px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px}
+  .yax{position:relative;font-size:12px;color:var(--muted)}
+  .yax span{position:absolute;right:0;transform:translateY(50%)}
+  .plot{position:relative;border-bottom:1px solid #d9ccb5;display:flex;align-items:flex-end;gap:4px}
+  .gl{position:absolute;left:0;right:0;border-top:1px dashed #ece3d3}
+  .col{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;position:relative;cursor:pointer}
+  .col i{display:block;width:100%;max-width:46px;margin:0 auto}
+  .col i:first-child{border-radius:4px 4px 0 0}
+  .col:hover i,.col.sel i{filter:brightness(1.08)}
+  .xl{display:flex;gap:4px;margin-left:40px;font-size:12px;color:var(--muted)}
+  .xl span{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
+  .tip{position:absolute;z-index:4;pointer-events:none;background:#2e2320;color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  .tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+  .search{flex:1 1 220px;min-height:42px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font:inherit;font-size:16px;background:#fff;user-select:text;-webkit-user-select:text}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+  th,td{padding:10px;border-bottom:1px solid #f0e7d6;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:700;font-size:13px}
+  td.when{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+  .pill i{width:10px;height:10px;border-radius:50%}
+  @media (max-width:640px){
+    .ctab thead{display:none}.ctab tr{display:grid;padding:10px 0;border-bottom:1px solid #f0e7d6}
+    .ctab td{border:0;padding:3px 0}
+    .nav{margin-left:0}
+  }
+  .adminbtn{appearance:none;border:0;background:none;color:#f1dcb0;opacity:.6;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin-left:8px}
+  .adminbtn svg{width:22px;height:22px}
+  .adminbtn:active{opacity:1;background:rgba(255,255,255,.12)}
   .hot{position:fixed;top:0;left:0;width:90px;height:90px;z-index:4}
 </style>
 </head>
@@ -122,6 +169,7 @@
     <div class="badge"><i></i></div>
     <div class="name"><small>RESTAURANTE</small>Sabores d'Avó</div>
     <div class="tag">A Posta Certa</div>
+    <button class="adminbtn" id="adminBtn" aria-label="Área reservada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </header>
 
   <main>
@@ -174,35 +222,69 @@
   <button class="btn ghost" id="pinCancel">Cancelar</button>
 </div>
 
-<!-- admin -->
-<div class="ov" id="admin"><div class="adm">
-  <div class="row" style="justify-content:space-between">
-    <h2 style="font-size:28px">Resultados</h2>
+<!-- admin dashboard -->
+<div class="ov" id="admin">
+  <div class="dh">
+    <h2>Painel de avaliações</h2>
     <button class="btn" id="admClose">Fechar</button>
   </div>
-  <div class="row" id="ranges" style="margin-top:12px"></div>
-  <div class="kpis" id="kpis"></div>
-  <h3>Distribuição</h3>
-  <div class="box" id="dist"></div>
-  <div class="two">
-    <div><h3>O que mais gostam</h3><div class="box" id="likes"></div></div>
-    <div><h3>O que melhorar</h3><div class="box" id="reasons"></div></div>
+  <div class="adm">
+    <div class="filters row">
+      <div class="seg" id="modes"></div>
+      <div class="nav"><button id="prev" aria-label="Período anterior">‹</button><span id="plabel"></span><button id="next" aria-label="Período seguinte">›</button></div>
+    </div>
+
+    <div class="grid" id="kpis"></div>
+
+    <div class="grid">
+      <section class="card c6">
+        <h3>Ecrã 1 · Como foi a experiência</h3>
+        <p class="sub" id="s1sub"></p>
+        <div id="dist"></div>
+      </section>
+      <section class="card c6">
+        <h3>Evolução</h3>
+        <p class="sub" id="trsub"></p>
+        <div class="legend" id="trleg"></div>
+        <div class="chart"><div class="yax" id="yax"></div><div class="plot" id="plot"></div></div>
+        <div class="xl" id="xl"></div>
+        <div class="tip" id="tip"></div>
+      </section>
+      <section class="card c6">
+        <h3>Ecrã 2 · O que mais gostam</h3>
+        <p class="sub" id="lksub"></p>
+        <div id="likes"></div>
+      </section>
+      <section class="card c6">
+        <h3>Ecrã 2 · O que melhorar</h3>
+        <p class="sub" id="fxsub"></p>
+        <div id="reasons"></div>
+      </section>
+      <section class="card">
+        <h3>Comentários</h3>
+        <p class="sub" id="cmsub"></p>
+        <div class="row">
+          <div class="seg" id="cfilt"></div>
+          <input class="search" id="csearch" type="search" placeholder="Procurar nos comentários…">
+        </div>
+        <table class="ctab"><thead><tr><th>Data</th><th>Avaliação</th><th>Opções escolhidas</th><th>Comentário</th></tr></thead><tbody id="ctbody"></tbody></table>
+      </section>
+      <section class="card">
+        <h3>Definições</h3>
+        <div class="row" style="margin-top:8px">
+          <button class="tab" id="exportBtn">Exportar CSV</button>
+          <button class="tab" id="pinBtn">Mudar PIN</button>
+          <button class="tab" id="kioskOn">Bloquear tablet</button>
+          <button class="tab" id="kioskOff">Desbloquear tablet</button>
+          <button class="tab" id="demoBtn" style="display:none">Carregar dados de exemplo</button>
+          <button class="tab" id="resetBtn" style="border-color:var(--g1);color:var(--g1)">Apagar dados</button>
+        </div>
+        <p class="sub" style="margin-top:10px">Abrir o painel: botão do cadeado no canto superior direito, ou dedo 3 segundos no canto superior esquerdo. PIN inicial: 1234.</p>
+        <div class="err" id="admMsg" style="color:#17693a"></div>
+      </section>
+    </div>
   </div>
-  <h3>Comentários</h3>
-  <div id="comments"></div>
-  <h3>Por dia</h3>
-  <table id="days"></table>
-  <h3>Definições</h3>
-  <div class="row">
-    <button class="tab" id="exportBtn">Exportar CSV</button>
-    <button class="tab" id="pinBtn">Mudar PIN</button>
-    <button class="tab" id="kioskOn">Bloquear tablet</button>
-    <button class="tab" id="kioskOff">Desbloquear tablet</button>
-    <button class="tab" id="resetBtn" style="border-color:var(--g1);color:var(--g1)">Apagar dados</button>
-  </div>
-  <p style="font-size:14px;color:var(--muted)">Para abrir esta área: dedo 3 segundos no canto superior esquerdo. PIN inicial: 1234.</p>
-  <div class="err" id="admMsg" style="color:var(--g4)"></div>
-</div></div>
+</div>
 
 <script>
 (function(){
@@ -331,43 +413,150 @@
     else if(entry===newPin){setPin(newPin);openAdmin();msg("PIN alterado.")}
     else {openPin("new");$("pinErr").textContent="Os PINs não coincidem"}
   }
+  $("adminBtn").onclick=function(){if(!busy)openPin("enter")};
   $("pinCancel").onclick=function(){pinMode==="enter"?reset():openAdmin()};
 
-  var range="today";
-  [["today","Hoje"],["7","7 dias"],["30","30 dias"],["all","Tudo"]].forEach(function(r){
-    var b=document.createElement("button");b.className="tab";b.textContent=r[1];b.dataset.r=r[0];
-    b.onclick=function(){range=r[0];render()};$("ranges").appendChild(b);
-  });
-  function startOf(r){var d=new Date();d.setHours(0,0,0,0);if(r==="today")return d.getTime();if(r==="all")return 0;return d.getTime()-(parseInt(r,10)-1)*864e5}
+  /* ---------- dashboard ---------- */
+  var CH={4:"#17693a",3:"#79b94f",2:"#e8a93a",1:"#b83227"};
+  var LB={4:"Excelente",3:"Bom",2:"Razoável",1:"Precisa melhorar"};
+  var MODES=[["day","Diário"],["week","Semanal"],["month","Mensal"],["all","Tudo"]];
+  var MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  var DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+  var mode="day",off=0,cf=0,cq="";
+  MODES.forEach(function(m){var b=document.createElement("button");b.textContent=m[1];b.dataset.m=m[0];
+    b.onclick=function(){mode=m[0];off=0;render()};$("modes").appendChild(b)});
+  [[0,"Todas"],[4,"Excelente"],[3,"Bom"],[2,"Razoável"],[1,"Melhorar"]].forEach(function(f){
+    var b=document.createElement("button");b.textContent=f[1];b.dataset.f=f[0];
+    b.onclick=function(){cf=f[0];renderComments()};$("cfilt").appendChild(b)});
+  $("csearch").addEventListener("input",function(){cq=this.value.trim().toLowerCase();renderComments()});
+  $("prev").onclick=function(){off++;render()};
+  $("next").onclick=function(){if(off>0){off--;render()}};
+
   function dayKey(t){var d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
   function fmtDay(k){var p=k.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
-  function openAdmin(){busy=true;show("admin");render()}
-  function msg(t){$("admMsg").textContent=t;setTimeout(function(){$("admMsg").textContent=""},4000)}
+  function dm(d){return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")}
+  function hm(t){return new Date(t).toTimeString().slice(0,5)}
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  function bars(map,color){
+  /* period [a,b) for a mode and offset (0 = current) */
+  function period(m,o){
+    var d=new Date();d.setHours(0,0,0,0);
+    if(m==="day"){d.setDate(d.getDate()-o);var e=new Date(d);e.setDate(e.getDate()+1);return [d,e]}
+    if(m==="week"){var wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd-7*o);var e2=new Date(d);e2.setDate(e2.getDate()+7);return [d,e2]}
+    if(m==="month"){var s=new Date(d.getFullYear(),d.getMonth()-o,1);return [s,new Date(s.getFullYear(),s.getMonth()+1,1)]}
+    return [new Date(0),new Date(8.64e15)];
+  }
+  function plabel(p){
+    if(mode==="day") return off===0?"Hoje":off===1?"Ontem":DIAS[p[0].getDay()]+" "+dm(p[0]);
+    if(mode==="week"){var l=new Date(p[1]-864e5);return (off===0?"Esta semana · ":"")+dm(p[0])+" – "+dm(l)}
+    if(mode==="month") return MESES[p[0].getMonth()]+" "+p[0].getFullYear();
+    return "Desde o início";
+  }
+  function inP(v,p){return v.filter(function(x){return x.t>=+p[0]&&x.t<+p[1]})}
+  function stats(v){var c={1:0,2:0,3:0,4:0};v.forEach(function(x){c[x.r]++});var n=v.length;
+    return {n:n,c:c,sat:n?(c[4]+c[3])/n*100:0,avg:n?v.reduce(function(s,x){return s+x.r},0)/n:0,cm:v.filter(function(x){return x.c}).length}}
+  function openAdmin(){busy=true;show("admin");$("demoBtn").style.display=bridge?"none":"";render()}
+  function msg(t){$("admMsg").textContent=t;setTimeout(function(){$("admMsg").textContent=""},4000)}
+  function rows(map,color,base){
     var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]}),mx=ks.length?map[ks[0]]:1;
-    return ks.length?ks.map(function(k){return '<div class="dr"><span>'+k+'</span><div class="dt"><i style="width:'+(map[k]/mx*100)+'%;background:'+color+'"></i></div><span>'+map[k]+'</span></div>'}).join(""):'<span style="color:var(--muted)">Sem respostas neste período.</span>';
+    if(!ks.length) return '<div class="empty">Sem respostas neste período.</div>';
+    return ks.map(function(k){var pc=base?Math.round(map[k]/base*100):0;
+      return '<div class="dr" title="'+esc(k)+': '+map[k]+'"><span>'+esc(k)+'</span><div class="dt"><i style="width:'+(map[k]/mx*100)+'%;background:'+color+'"></i></div><span class="v">'+map[k]+' <small>'+pc+'%</small></span></div>'}).join("");
   }
+  var cur=[];
   function render(){
-    [].forEach.call($("ranges").children,function(b){b.classList.toggle("on",b.dataset.r===range)});
-    var from=startOf(range),v=load().filter(function(x){return x.t>=from}),n=v.length,cnt={1:0,2:0,3:0,4:0};
-    v.forEach(function(x){cnt[x.r]++});
-    var avg=n?v.reduce(function(s,x){return s+x.r},0)/n:0;
-    function k(b,s){return '<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>'}
-    $("kpis").innerHTML=k(n,"Avaliações")+k(n?Math.round((cnt[4]+cnt[3])/n*100)+"%":"–","Satisfeitos")+k(n?avg.toFixed(2)+" / 4":"–","Média")+k(n?Math.round(cnt[1]/n*100)+"%":"–","Precisa melhorar");
-    $("dist").innerHTML=OPTIONS.map(function(o){var p=n?cnt[o.id]/n*100:0;
-      return '<div class="dr"><span>'+o.label+'</span><div class="dt"><i style="width:'+p+'%;background:'+o.color+'"></i></div><span>'+cnt[o.id]+' ('+Math.round(p)+'%)</span></div>'}).join("");
-    var lk={},fx={};v.forEach(function(x){(x.why||[]).forEach(function(w){var m=x.r>=3?lk:fx;m[w]=(m[w]||0)+1})});
-    $("likes").innerHTML=bars(lk,"var(--g4)");$("reasons").innerHTML=bars(fx,"var(--wine)");
-    var cs=v.filter(function(x){return x.c}).sort(function(a,b){return b.t-a.t});
-    var lb={4:"Excelente",3:"Bom",2:"Razoável",1:"Precisa melhorar"};
-    $("comments").innerHTML=cs.length?cs.map(function(x){var d=new Date(x.t);
-      return '<div class="cm"><small>'+fmtDay(dayKey(x.t))+' '+d.toTimeString().slice(0,5)+' · '+lb[x.r]+((x.why||[]).length?' · '+esc(x.why.join(", ")):'')+'</small>'+esc(x.c)+'</div>'}).join(""):'<div class="box" style="color:var(--muted)">Sem comentários neste período.</div>';
-    var by={};v.forEach(function(x){var d=dayKey(x.t);by[d]=by[d]||{1:0,2:0,3:0,4:0};by[d][x.r]++});
-    var ks=Object.keys(by).sort().reverse();
-    $("days").innerHTML='<tr><th>Dia</th><th>Excelente</th><th>Bom</th><th>Razoável</th><th>Melhorar</th><th>Total</th></tr>'+
-      (ks.length?ks.map(function(d){var c=by[d];return '<tr><td>'+fmtDay(d)+'</td><td>'+c[4]+'</td><td>'+c[3]+'</td><td>'+c[2]+'</td><td>'+c[1]+'</td><td><b>'+(c[1]+c[2]+c[3]+c[4])+'</b></td></tr>'}).join(""):'<tr><td colspan="6">Sem dados</td></tr>');
+    [].forEach.call($("modes").children,function(b){b.classList.toggle("on",b.dataset.m===mode)});
+    var all=load(),p=period(mode,off),v=inP(all,p),s=stats(v);
+    $("plabel").textContent=plabel(p);
+    $("next").disabled=off===0||mode==="all";$("prev").disabled=mode==="all";
+    /* KPIs with change vs previous period */
+    var ps=mode==="all"?null:stats(inP(all,period(mode,off+1)));
+    function delta(a,b,unit,dec){if(!ps||!ps.n) return '<em>sem período anterior</em>';var d=a-b;
+      var t=(d>0?"+":d<0?"−":"±")+Math.abs(d).toFixed(dec||0)+(unit||"")+" vs anterior";return '<em class="'+(d>0?"up":d<0?"dn":"")+'">'+t+'</em>'}
+    function kpi(b,l,d){return '<div class="card c3 kpi"><span>'+l+'</span><b>'+b+'</b>'+d+'</div>'}
+    $("kpis").innerHTML=kpi(s.n,"Avaliações",ps?delta(s.n,ps.n):"")+
+      kpi(s.n?Math.round(s.sat)+"%":"–","Satisfeitos (Excelente + Bom)",ps&&s.n?delta(Math.round(s.sat),Math.round(ps.sat)," pp"):"")+
+      kpi(s.n?s.avg.toFixed(2).replace(".",","):"–","Média (1 a 4)",ps&&s.n?delta(s.avg,ps.avg,"",2).replace(".",","):"")+
+      kpi(s.cm,"Comentários",ps?delta(s.cm,ps.cm):"");
+    /* screen 1 */
+    $("s1sub").textContent=s.n?s.n+" avaliações":"Ainda não há avaliações neste período.";
+    $("dist").innerHTML=[4,3,2,1].map(function(r){var pc=s.n?s.c[r]/s.n*100:0;
+      return '<div class="dr"><span>'+LB[r]+'</span><div class="dt"><i style="width:'+pc+'%;background:'+CH[r]+'"></i></div><span class="v">'+s.c[r]+' <small>'+Math.round(pc)+'%</small></span></div>'}).join("");
+    /* screen 2 */
+    var lk={},fx={},np=0,nn=0;
+    v.forEach(function(x){var good=x.r>=3;good?np++:nn++;(x.why||[]).forEach(function(w){var m=good?lk:fx;m[w]=(m[w]||0)+1})});
+    $("lksub").textContent="Escolhas de quem deu Excelente ou Bom ("+np+"). % = parte dessas avaliações.";
+    $("fxsub").textContent="Escolhas de quem deu Razoável ou Precisa melhorar ("+nn+"). % = parte dessas avaliações.";
+    $("likes").innerHTML=rows(lk,"#17693a",np);
+    $("reasons").innerHTML=rows(fx,"#6e1a26",nn);
+    trend(v,p,all);
+    cur=v; renderComments();
   }
+  /* stacked bars over time */
+  function trend(v,p,all){
+    var B=[],key,lab;
+    if(mode==="day"){
+      var hs=v.map(function(x){return new Date(x.t).getHours()});
+      var h0=Math.min.apply(null,hs.concat([12])),h1=Math.max.apply(null,hs.concat([22]));
+      for(var h=h0;h<=h1;h++)B.push({k:h,l:h+"h",t:String(h).padStart(2,"0")+":00 – "+String(h+1).padStart(2,"0")+":00"});
+      key=function(x){return new Date(x.t).getHours()};
+      $("trsub").textContent="Avaliações por hora";
+    } else if(mode==="week"||mode==="month"){
+      for(var d=new Date(p[0]);d<p[1];d.setDate(d.getDate()+1)){var dd=new Date(d);
+        B.push({k:dayKey(+dd),l:mode==="week"?DIAS[dd.getDay()]:String(dd.getDate()),t:DIAS[dd.getDay()]+" "+dm(dd)})}
+      key=function(x){return dayKey(x.t)};
+      $("trsub").textContent="Avaliações por dia";
+    } else {
+      var t0=all.length?Math.min.apply(null,all.map(function(x){return x.t})):Date.now();
+      var m=new Date(t0);m=new Date(m.getFullYear(),m.getMonth(),1);var now=new Date();
+      while(m<=now){B.push({k:m.getFullYear()+"-"+m.getMonth(),l:MESES[m.getMonth()],t:MESES[m.getMonth()]+" "+m.getFullYear()});m=new Date(m.getFullYear(),m.getMonth()+1,1)}
+      B=B.slice(-12);
+      key=function(x){var d=new Date(x.t);return d.getFullYear()+"-"+d.getMonth()};
+      $("trsub").textContent="Avaliações por mês (últimos 12)";
+    }
+    var idx={};B.forEach(function(b,i){b.c={1:0,2:0,3:0,4:0};b.n=0;idx[b.k]=i});
+    v.forEach(function(x){var i=idx[key(x)];if(i!=null){B[i].c[x.r]++;B[i].n++}});
+    var mx=Math.max.apply(null,B.map(function(b){return b.n}).concat([1]));
+    var step=mx<=4?1:Math.ceil(mx/4),top=Math.ceil(mx/step)*step;
+    var g="",y="";for(var t=0;t<=top;t+=step){var pc=t/top*100;y+='<span style="bottom:'+pc+'%">'+t+'</span>';if(t)g+='<div class="gl" style="bottom:'+pc+'%"></div>'}
+    $("yax").innerHTML=y;
+    $("trleg").innerHTML=[4,3,2,1].map(function(r){return '<span><i style="background:'+CH[r]+'"></i>'+LB[r]+'</span>'}).join("");
+    $("plot").innerHTML=g+B.map(function(b,i){
+      var segs=[4,3,2,1].filter(function(r){return b.c[r]}).map(function(r){return '<i style="height:calc('+(b.c[r]/top*100)+'% - 2px);background:'+CH[r]+'"></i>'}).join("");
+      return '<div class="col" data-i="'+i+'">'+segs+'</div>'}).join("");
+    var every=Math.ceil(B.length/(window.innerWidth<700?6:9));
+    $("xl").innerHTML=B.map(function(b,i){return '<span>'+(i%every===0?b.l:"")+'</span>'}).join("");
+    var tip=$("tip");
+    [].forEach.call($("plot").querySelectorAll(".col"),function(c){
+      function on(){var b=B[+c.dataset.i];
+        [].forEach.call($("plot").querySelectorAll(".col.sel"),function(o){o.classList.remove("sel")});c.classList.add("sel");
+        tip.innerHTML='<b>'+b.t+'</b> · '+b.n+' aval.<br>'+[4,3,2,1].map(function(r){return '<i style="background:'+CH[r]+'"></i>'+LB[r]+': '+b.c[r]}).join("<br>");
+        tip.style.display="block";
+        var card=c.closest(".card").getBoundingClientRect(),r=c.getBoundingClientRect();
+        var x=r.left-card.left+r.width/2-tip.offsetWidth/2;x=Math.max(8,Math.min(x,card.width-tip.offsetWidth-8));
+        tip.style.left=x+"px";tip.style.top=(r.top-card.top+10)+"px"}
+      c.addEventListener("pointerenter",on);c.addEventListener("click",on);
+      c.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){tip.style.display="none";c.classList.remove("sel")}});
+    });
+    tip.style.display="none";
+  }
+  function renderComments(){
+    [].forEach.call($("cfilt").children,function(b){b.classList.toggle("on",+b.dataset.f===cf)});
+    var list=cur.filter(function(x){return x.c&&(!cf||x.r===cf)&&(!cq||x.c.toLowerCase().indexOf(cq)>=0||(x.why||[]).join(" ").toLowerCase().indexOf(cq)>=0)})
+      .sort(function(a,b){return b.t-a.t});
+    var total=cur.filter(function(x){return x.c}).length;
+    $("cmsub").textContent=total?(list.length===total?total+" comentários neste período":list.length+" de "+total+" comentários"):"Sem comentários neste período.";
+    $("ctbody").innerHTML=list.length?list.map(function(x){
+      return '<tr><td class="when">'+fmtDay(dayKey(x.t))+' '+hm(x.t)+'</td><td><span class="pill"><i style="background:'+CH[x.r]+'"></i>'+LB[x.r]+'</span></td><td>'+esc((x.why||[]).join(", ")||"—")+'</td><td>'+esc(x.c)+'</td></tr>'}).join("")
+      :'<tr><td colspan="4" class="empty">Nada para mostrar.</td></tr>';
+  }
+  $("demoBtn").onclick=function(){
+    var v=load(),now=Date.now(),L=["Comida","Atendimento","Rapidez","Preço","Ambiente","Música","Quantidade","Limpeza"],F=["Comida","Atendimento","Tempo de espera","Preço","Ruído / Ambiente","Limpeza","Quantidade","Temperatura"];
+    var C={4:["Adorei o bacalhau, como em casa da avó!","Atendimento impecável, obrigado."],3:["Muito bom, só demorou um pouco."],2:["A sopa estava morna."],1:["Esperámos 40 minutos pela comida.","Mesa suja quando chegámos."]};
+    for(var i=0;i<160;i++){var d=new Date(now-Math.floor(Math.random()*60)*864e5);d.setHours(12+Math.floor(Math.random()*10),Math.floor(Math.random()*60));
+      var q=Math.random(),r=q<.45?4:q<.75?3:q<.9?2:1,src=r>=3?L:F,w=[];src.forEach(function(o){if(Math.random()<.18)w.push(o)});
+      var x={t:+d,r:r,why:w};if(Math.random()<.25)x.c=C[r][Math.floor(Math.random()*C[r].length)];v.push(x)}
+    save(v);render();msg("Dados de exemplo carregados (só para testar).");
+  };
   $("admClose").onclick=reset;
   $("pinBtn").onclick=function(){openPin("new")};
   $("resetBtn").onclick=function(){var b=$("resetBtn");
