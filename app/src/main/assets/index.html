@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7a1f2b">
+<title>Sabores d'Avó · Avaliação</title>
+<style>
+  :root{
+    --cream:#fbf4e6; --cream2:#f3e6cc; --wine:#7a1f2b; --wine2:#5a1520;
+    --gold:#c99a3e; --gold2:#e8c877; --ink:#3a2a24;
+    --green:#3f9a3a; --lime:#8cc63f; --amber:#f2a516; --red:#d63b2f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--wine2);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);touch-action:manipulation}
+  .frame{position:fixed;inset:0;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:radial-gradient(circle at 30% 20%,#8d2a36,var(--wine2) 70%)}
+  .card{position:relative;height:100%;border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#fffaf0,var(--cream) 55%,var(--cream2));border:3px solid var(--gold);box-shadow:inset 0 0 0 6px var(--cream),inset 0 0 0 8px rgba(201,154,62,.55),0 10px 40px rgba(0,0,0,.4);overflow:hidden;display:flex;flex-direction:column}
+  .script{font-family:"Brush Script MT","Segoe Script","Dancing Script",Georgia,serif;font-style:italic}
+  header{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);padding:clamp(14px,3vh,34px) 24px 0}
+  .logo{width:clamp(80px,14vmin,150px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#2a2220 0 2px,#1a1412 2px 5px);display:grid;place-items:center;box-shadow:0 0 0 4px var(--gold2),0 6px 18px rgba(0,0,0,.35);flex:none}
+  .logo div{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#a0303c,var(--wine2));border:2px solid var(--gold2);display:grid;place-items:center;text-align:center;color:#fff;line-height:1.05}
+  .logo small{font-size:clamp(5px,.9vmin,9px);letter-spacing:.15em;color:var(--gold2)}
+  .logo b{font-family:Georgia,serif;font-size:clamp(9px,1.9vmin,17px)}
+  .brand{text-align:left}
+  .brand .r{font-size:clamp(11px,1.6vmin,15px);letter-spacing:.3em;color:var(--gold);font-weight:700}
+  .brand h2{margin:2px 0 0;font-family:Georgia,serif;font-size:clamp(24px,4.6vmin,46px);color:var(--wine)}
+  .brand .ap{font-size:clamp(20px,3.6vmin,36px);color:#8a5a3c}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 3vw;min-height:0}
+  h1{margin:0;text-align:center;font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--wine);font-size:clamp(28px,6vmin,64px);line-height:1.1}
+  .rule{width:min(40%,360px);height:4px;border-radius:4px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .sub{margin:clamp(8px,1.8vh,18px) 0 0;text-align:center;font-weight:600;font-size:clamp(16px,2.6vmin,28px);color:#4a3a34}
+  .ribbon{margin:clamp(14px,3vh,30px) auto 0;padding:.45em 1.6em;border-radius:999px;background:linear-gradient(180deg,#9a2c38,var(--wine2));color:#fff;font-weight:800;font-style:italic;font-size:clamp(17px,2.8vmin,30px);border:2px solid var(--gold2);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .faces{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2.6vw,40px);width:min(100%,1150px);margin-top:clamp(18px,4vh,46px)}
+  .face{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,16px);transition:transform .15s}
+  .face svg{width:min(100%,24vmin);height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+  .face:active{transform:scale(.92)}
+  .face.picked svg{animation:pop .5s}
+  .lbl{width:100%;max-width:24vmin;min-height:2.4em;display:grid;place-items:center;padding:.25em .4em;border-radius:14px;color:#fff;font-weight:800;font-size:clamp(15px,2.7vmin,30px);line-height:1.05;text-align:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 4px 8px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .l1{background:linear-gradient(#4fae49,#2f7d2c)} .l2{background:linear-gradient(#5aa646,#3a7f2f)} .l3{background:linear-gradient(#f6b733,#e08a0c)} .l4{background:linear-gradient(#e0473b,#a8261e)}
+  .help{margin-top:clamp(14px,3vh,32px);font-size:clamp(22px,4vmin,42px);color:var(--wine2)}
+  footer{background:linear-gradient(180deg,#8d2a36,var(--wine2));color:#fff;text-align:center;padding:clamp(10px,2vh,20px);border-top:3px solid var(--gold);font-size:clamp(22px,3.8vmin,40px)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-4deg)}100%{transform:scale(1)}}
+
+  /* overlays */
+  .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vw;background:rgba(251,244,230,.97);z-index:5}
+  .ov.show{display:flex;animation:fade .3s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .ov h1{font-size:clamp(34px,7vmin,76px)}
+  .ov p{font-size:clamp(18px,3vmin,32px);margin:.6em 0 0}
+  .heart{font-size:clamp(70px,16vmin,170px);color:var(--wine);animation:beat 1.2s infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:950px;margin-top:3vh}
+  .chip{appearance:none;border:2px solid var(--gold);background:#fff;color:var(--wine);font-weight:700;font-size:clamp(17px,2.8vmin,28px);padding:.6em 1.1em;border-radius:999px;cursor:pointer}
+  .chip.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+  .btn{appearance:none;border:0;border-radius:999px;background:var(--wine);color:#fff;font-weight:800;font-size:clamp(17px,2.6vmin,26px);padding:.7em 1.8em;cursor:pointer;margin-top:3vh}
+  .btn.ghost{background:transparent;color:var(--wine);border:2px solid var(--wine)}
+  .bar{width:min(60%,500px);height:6px;background:var(--cream2);border-radius:6px;margin-top:3vh;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--gold);width:100%}
+
+  /* admin */
+  #admin{background:var(--cream);justify-content:flex-start;overflow:auto;text-align:left;align-items:stretch;user-select:text}
+  .adm{max-width:1000px;width:100%;margin:0 auto}
+  .adm h2{font-family:Georgia,serif;color:var(--wine);margin:0 0 .4em;font-size:32px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  .tab{appearance:none;border:2px solid var(--wine);background:#fff;color:var(--wine);border-radius:999px;padding:.45em 1.1em;font-weight:700;font-size:17px}
+  .tab.on{background:var(--wine);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:#fff;border:1px solid #e6d5b0;border-radius:14px;padding:14px}
+  .kpi b{display:block;font-size:34px;color:var(--wine)}
+  .kpi span{font-size:15px;color:#7a6a60}
+  .dist{background:#fff;border:1px solid #e6d5b0;border-radius:14px;padding:16px}
+  .dr{display:grid;grid-template-columns:170px 1fr 90px;gap:12px;align-items:center;margin:8px 0;font-size:17px}
+  .dt{height:22px;background:var(--cream2);border-radius:6px;overflow:hidden}
+  .dt i{display:block;height:100%}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin-top:14px;font-size:16px}
+  th,td{padding:8px 10px;border-bottom:1px solid #eee3cc;text-align:center}
+  th{background:var(--cream2);color:var(--wine)}
+  td:first-child,th:first-child{text-align:left}
+  .pin{display:flex;gap:14px;justify-content:center;margin:3vh 0}
+  .pin span{width:22px;height:22px;border-radius:50%;border:3px solid var(--wine)}
+  .pin span.f{background:var(--wine)}
+  .pad{display:grid;grid-template-columns:repeat(3,90px);gap:14px}
+  .pad button{height:90px;border-radius:50%;border:2px solid var(--gold);background:#fff;font-size:34px;font-weight:700;color:var(--wine)}
+  .err{color:var(--red);min-height:1.4em;font-weight:700}
+  .hot{position:absolute;top:0;left:0;width:110px;height:110px;z-index:4}
+  @media (orientation:portrait){
+    .faces{grid-template-columns:repeat(2,1fr);gap:4vh 6vw;width:min(92%,640px)}
+    .face svg{width:min(100%,30vmin)} .lbl{max-width:32vmin}
+    header{flex-wrap:wrap}
+  }
+  @media (max-height:560px){ .help,.sub{display:none} }
+</style>
+</head>
+<body>
+<div class="frame"><div class="card" id="card">
+  <div class="hot" id="hot" aria-hidden="true"></div>
+
+  <header>
+    <div class="logo"><div><small>RESTAURANTE</small><b>Sabores<br>d'Avó</b><small>APOSTA CERTA</small></div></div>
+    <div class="brand">
+      <div class="r">RESTAURANTE</div>
+      <h2>Sabores d'Avó</h2>
+      <div class="ap script">A Posta Certa</div>
+    </div>
+  </header>
+
+  <main>
+    <h1>A sua opinião é muito importante!</h1>
+    <div class="rule"></div>
+    <p class="sub">Antes de sair, avalie a sua experiência no Restaurante Sabores d'Avó.</p>
+    <div class="ribbon">Toque num emoji:</div>
+    <div class="faces" id="faces"></div>
+    <div class="help script">Ajude-nos a servir cada vez melhor!</div>
+  </main>
+
+  <footer class="script">Muito obrigado pela sua visita! ♡</footer>
+
+  <!-- what to improve -->
+  <div class="ov" id="why">
+    <h1>Obrigado! O que podemos melhorar?</h1>
+    <p>Pode escolher mais do que uma opção (opcional).</p>
+    <div class="chips" id="chips"></div>
+    <div class="row" style="justify-content:center;gap:16px">
+      <button class="btn" id="whyOk">Enviar</button>
+      <button class="btn ghost" id="whySkip">Saltar</button>
+    </div>
+    <div class="bar"><i id="whyBar"></i></div>
+  </div>
+
+  <!-- thank you -->
+  <div class="ov" id="thanks">
+    <div class="heart">♥</div>
+    <h1>Muito obrigado!</h1>
+    <p id="thanksMsg">A sua opinião ajuda-nos a servir cada vez melhor.</p>
+    <p class="script" style="font-size:clamp(26px,4.5vmin,48px);color:var(--wine);margin-top:1.2em">Volte sempre!</p>
+  </div>
+
+  <!-- pin -->
+  <div class="ov" id="pinOv">
+    <h1 style="font-size:40px">Área reservada</h1>
+    <p>Introduza o PIN</p>
+    <div class="pin" id="pinDots"><span></span><span></span><span></span><span></span></div>
+    <div class="err" id="pinErr"></div>
+    <div class="pad" id="pad"></div>
+    <button class="btn ghost" id="pinCancel">Cancelar</button>
+  </div>
+
+  <!-- admin -->
+  <div class="ov" id="admin"><div class="adm">
+    <div class="row" style="justify-content:space-between">
+      <h2>Resultados das avaliações</h2>
+      <button class="btn" style="margin:0" id="admClose">Fechar</button>
+    </div>
+    <div class="row" id="ranges"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="dist" id="dist"></div>
+    <h3 style="color:var(--wine);margin:22px 0 0">Pontos a melhorar mais escolhidos</h3>
+    <div class="dist" id="reasons" style="margin-top:10px"></div>
+    <h3 style="color:var(--wine);margin:22px 0 0">Por dia</h3>
+    <table id="days"></table>
+    <h3 style="color:var(--wine);margin:26px 0 0">Definições</h3>
+    <div class="row">
+      <button class="tab" id="exportBtn">Exportar CSV</button>
+      <button class="tab" id="pinBtn">Mudar PIN</button>
+      <button class="tab" id="kioskOn">Bloquear tablet (quiosque)</button>
+      <button class="tab" id="kioskOff">Desbloquear tablet</button>
+      <button class="tab" id="resetBtn" style="border-color:var(--red);color:var(--red)">Apagar todos os dados</button>
+    </div>
+    <p style="font-size:14px;color:#7a6a60">Para abrir esta área: mantenha o dedo 3 segundos no canto superior esquerdo do ecrã. PIN inicial: 1234.</p>
+    <div class="err" id="admMsg" style="color:var(--green)"></div>
+  </div></div>
+</div></div>
+
+<script>
+(function(){
+  "use strict";
+  var OPTIONS=[
+    {id:4,key:"excelente",label:"Excelente",cls:"l1",c1:"#6cc65a",c2:"#2e7d2a",color:"#3f9a3a"},
+    {id:3,key:"bom",label:"Bom 👍",csv:"Bom",cls:"l2",c1:"#d6ea4a",c2:"#7fb52e",color:"#8cc63f"},
+    {id:2,key:"razoavel",label:"Razoável",cls:"l3",c1:"#ffd54a",c2:"#f0a010",color:"#f2a516"},
+    {id:1,key:"melhorar",label:"Precisa Melhorar",cls:"l4",c1:"#f0614f",c2:"#b8251c",color:"#d63b2f"}
+  ];
+  var REASONS=["Comida","Atendimento","Tempo de espera","Preço","Limpeza","Ambiente / Música","Quantidade"];
+  var KEY="sda_votes_v1", PINKEY="sda_pin_v1";
+  var bridge=window.AndroidKiosk||null;
+
+  /* ---------- storage (safe) ---------- */
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return mem}}
+  var mem=[];
+  function save(v){mem=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+  function getPin(){try{return localStorage.getItem(PINKEY)||"1234"}catch(e){return "1234"}}
+  function setPin(p){try{localStorage.setItem(PINKEY,p)}catch(e){}}
+
+  /* ---------- faces ---------- */
+  function faceSvg(o){
+    var g='<defs><radialGradient id="g'+o.id+'" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="'+o.c1+'"/><stop offset="1" stop-color="'+o.c2+'"/></radialGradient></defs>';
+    var base='<circle cx="60" cy="60" r="56" fill="url(#g'+o.id+')" stroke="rgba(0,0,0,.18)" stroke-width="2"/>';
+    var f="";
+    if(o.id===4) f='<path d="M30 46q8-10 16 0M74 46q8-10 16 0" stroke="#1d1d1d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M28 64q32 0 64 0q-4 32-32 32t-32-32z" fill="#1d1d1d"/><path d="M42 84q18-12 36 0q-8 8-18 8t-18-8z" fill="#ef6b5e"/>';
+    if(o.id===3) f='<ellipse cx="44" cy="46" rx="6" ry="9" fill="#1d1d1d"/><ellipse cx="76" cy="46" rx="6" ry="9" fill="#1d1d1d"/><path d="M36 72q24 22 48 0" stroke="#1d1d1d" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    if(o.id===2) f='<ellipse cx="44" cy="48" rx="6" ry="9" fill="#1d1d1d"/><ellipse cx="76" cy="48" rx="6" ry="9" fill="#1d1d1d"/><path d="M40 80h40" stroke="#1d1d1d" stroke-width="6" stroke-linecap="round"/>';
+    if(o.id===1) f='<ellipse cx="44" cy="48" rx="6" ry="9" fill="#1d1d1d"/><ellipse cx="76" cy="48" rx="6" ry="9" fill="#1d1d1d"/><path d="M36 88q24-22 48 0" stroke="#1d1d1d" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">'+g+base+f+'</svg>';
+  }
+  var faces=document.getElementById("faces");
+  OPTIONS.forEach(function(o){
+    var b=document.createElement("button");
+    b.className="face";b.setAttribute("aria-label",o.csv||o.label);
+    b.innerHTML=faceSvg(o)+'<div class="lbl '+o.cls+'">'+o.label+'</div>';
+    b.addEventListener("click",function(){vote(o,b)});
+    faces.appendChild(b);
+  });
+
+  /* ---------- voting flow ---------- */
+  var busy=false, pending=null, whyTimer=null, backTimer=null;
+  function $(id){return document.getElementById(id)}
+  function show(id){["why","thanks","pinOv","admin"].forEach(function(x){$(x).classList.toggle("show",x===id)})}
+  function vote(o,el){
+    if(busy) return; busy=true;
+    el.classList.add("picked"); setTimeout(function(){el.classList.remove("picked")},500);
+    pending={t:Date.now(),r:o.id,why:[]};
+    setTimeout(function(){
+      if(o.id<=2){ openWhy(); } else { commit(); }
+    },350);
+  }
+  var chips=$("chips");
+  REASONS.forEach(function(r){
+    var c=document.createElement("button");c.className="chip";c.textContent=r;
+    c.addEventListener("click",function(){c.classList.toggle("on");restartWhy()});
+    chips.appendChild(c);
+  });
+  function openWhy(){
+    [].forEach.call(chips.children,function(c){c.classList.remove("on")});
+    show("why"); restartWhy();
+  }
+  function restartWhy(){
+    clearTimeout(whyTimer);
+    var bar=$("whyBar"); bar.style.transition="none"; bar.style.width="100%";
+    requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transition="width 12s linear";bar.style.width="0%"})});
+    whyTimer=setTimeout(function(){finishWhy()},12000);
+  }
+  function finishWhy(){
+    clearTimeout(whyTimer);
+    if(!pending) return;
+    pending.why=[].filter.call(chips.children,function(c){return c.classList.contains("on")}).map(function(c){return c.textContent});
+    commit();
+  }
+  $("whyOk").onclick=finishWhy;
+  $("whySkip").onclick=function(){[].forEach.call(chips.children,function(c){c.classList.remove("on")});finishWhy()};
+  function commit(){
+    var v=load(); v.push(pending); save(v); pending=null;
+    show("thanks");
+    clearTimeout(backTimer);
+    backTimer=setTimeout(function(){show(null);busy=false},4000);
+  }
+  $("thanks").onclick=function(){clearTimeout(backTimer);show(null);busy=false};
+
+  /* ---------- hidden admin access (long-press top-left 3s) ---------- */
+  var lp=null, hot=$("hot");
+  function lpStart(e){e.preventDefault();lp=setTimeout(openPin,3000)}
+  function lpEnd(){clearTimeout(lp)}
+  hot.addEventListener("touchstart",lpStart,{passive:false});
+  hot.addEventListener("mousedown",lpStart);
+  ["touchend","touchcancel","mouseup","mouseleave"].forEach(function(ev){hot.addEventListener(ev,lpEnd)});
+
+  /* ---------- PIN ---------- */
+  var entry="", pinMode="enter", newPin="";
+  var pad=$("pad");
+  ["1","2","3","4","5","6","7","8","9","C","0","⌫"].forEach(function(k){
+    var b=document.createElement("button");b.textContent=k;
+    b.onclick=function(){
+      if(k==="C") entry=""; else if(k==="⌫") entry=entry.slice(0,-1); else if(entry.length<4) entry+=k;
+      dots(); if(entry.length===4) setTimeout(checkPin,150);
+    };
+    pad.appendChild(b);
+  });
+  function dots(){[].forEach.call($("pinDots").children,function(s,i){s.classList.toggle("f",i<entry.length)})}
+  function openPin(mode){
+    pinMode=mode||"enter"; entry=""; dots(); $("pinErr").textContent="";
+    $("pinOv").querySelector("p").textContent= pinMode==="enter"?"Introduza o PIN":pinMode==="new"?"Novo PIN (4 dígitos)":"Repita o novo PIN";
+    busy=true; show("pinOv");
+  }
+  function checkPin(){
+    if(pinMode==="enter"){
+      if(entry===getPin()){ openAdmin(); } else { $("pinErr").textContent="PIN errado"; entry=""; dots(); }
+    } else if(pinMode==="new"){ newPin=entry; openPin("confirm"); }
+    else { if(entry===newPin){ setPin(newPin); openAdmin(); msg("PIN alterado."); } else { openPin("new"); $("pinErr").textContent="Os PINs não coincidem"; } }
+  }
+  $("pinCancel").onclick=function(){ if(pinMode==="enter"){show(null);busy=false} else openAdmin(); };
+
+  /* ---------- admin ---------- */
+  var range="today";
+  var RANGES=[["today","Hoje"],["7","7 dias"],["30","30 dias"],["all","Tudo"]];
+  RANGES.forEach(function(r){
+    var b=document.createElement("button");b.className="tab";b.textContent=r[1];b.dataset.r=r[0];
+    b.onclick=function(){range=r[0];render()};$("ranges").appendChild(b);
+  });
+  function startOf(r){
+    var d=new Date(); d.setHours(0,0,0,0);
+    if(r==="today") return d.getTime();
+    if(r==="all") return 0;
+    return d.getTime()-(parseInt(r,10)-1)*864e5;
+  }
+  function dayKey(t){var d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function fmtDay(k){var p=k.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+  function openAdmin(){busy=true;show("admin");render()}
+  function msg(t){$("admMsg").textContent=t;setTimeout(function(){$("admMsg").textContent=""},4000)}
+  function render(){
+    [].forEach.call($("ranges").children,function(b){b.classList.toggle("on",b.dataset.r===range)});
+    var all=load(), from=startOf(range);
+    var v=all.filter(function(x){return x.t>=from});
+    var n=v.length, cnt={1:0,2:0,3:0,4:0};
+    v.forEach(function(x){cnt[x.r]++});
+    var pos=n?Math.round((cnt[4]+cnt[3])/n*100):0;
+    var avg=n?(v.reduce(function(s,x){return s+x.r},0)/n):0;
+    $("kpis").innerHTML=
+      kpi(n,"Avaliações")+kpi(n?pos+"%":"–","Satisfeitos (Excelente + Bom)")+
+      kpi(n?avg.toFixed(2)+" / 4":"–","Média")+kpi(n?Math.round(cnt[4]/n*100)+"%":"–","Excelente");
+    $("dist").innerHTML=OPTIONS.map(function(o){
+      var p=n?cnt[o.id]/n*100:0;
+      return '<div class="dr"><span>'+(o.csv||o.label)+'</span><div class="dt"><i style="width:'+p+'%;background:'+o.color+'"></i></div><span>'+cnt[o.id]+' ('+Math.round(p)+'%)</span></div>';
+    }).join("");
+    var rc={}; v.forEach(function(x){(x.why||[]).forEach(function(w){rc[w]=(rc[w]||0)+1})});
+    var rk=Object.keys(rc).sort(function(a,b){return rc[b]-rc[a]}), mx=rk.length?rc[rk[0]]:1;
+    $("reasons").innerHTML=rk.length?rk.map(function(k){
+      return '<div class="dr"><span>'+k+'</span><div class="dt"><i style="width:'+(rc[k]/mx*100)+'%;background:var(--wine)"></i></div><span>'+rc[k]+'</span></div>';
+    }).join(""):'<span style="color:#7a6a60">Ainda sem respostas neste período.</span>';
+    var byDay={}; v.forEach(function(x){var k=dayKey(x.t);byDay[k]=byDay[k]||{1:0,2:0,3:0,4:0};byDay[k][x.r]++});
+    var ks=Object.keys(byDay).sort().reverse();
+    $("days").innerHTML='<tr><th>Dia</th><th>Excelente</th><th>Bom</th><th>Razoável</th><th>Precisa Melhorar</th><th>Total</th></tr>'+
+      (ks.length?ks.map(function(k){var d=byDay[k];return '<tr><td>'+fmtDay(k)+'</td><td>'+d[4]+'</td><td>'+d[3]+'</td><td>'+d[2]+'</td><td>'+d[1]+'</td><td><b>'+(d[1]+d[2]+d[3]+d[4])+'</b></td></tr>'}).join(""):'<tr><td colspan="6">Sem dados</td></tr>');
+  }
+  function kpi(b,s){return '<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>'}
+  $("admClose").onclick=function(){show(null);busy=false};
+  $("pinBtn").onclick=function(){openPin("new")};
+  $("resetBtn").onclick=function(){
+    var b=$("resetBtn");
+    if(b.dataset.c){save([]);render();b.textContent="Apagar todos os dados";delete b.dataset.c;msg("Dados apagados.")}
+    else{b.dataset.c="1";b.textContent="Toque outra vez para confirmar";setTimeout(function(){b.textContent="Apagar todos os dados";delete b.dataset.c},4000)}
+  };
+  $("exportBtn").onclick=function(){
+    var lbl={4:"Excelente",3:"Bom",2:"Razoável",1:"Precisa Melhorar"};
+    var rows=[["Data","Hora","Avaliação","Pontuação (1-4)","A melhorar"]];
+    load().forEach(function(x){var d=new Date(x.t);rows.push([fmtDay(dayKey(x.t)),d.toTimeString().slice(0,5),lbl[x.r],x.r,(x.why||[]).join(" | ")])});
+    var csv="﻿"+rows.map(function(r){return r.map(function(c){c=String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(";")}).join("\r\n");
+    var name="avaliacoes_sabores_davo_"+dayKey(Date.now())+".csv";
+    if(bridge&&bridge.saveCsv){ msg(bridge.saveCsv(name,csv)); return; }
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    msg("Ficheiro exportado.");
+  };
+  $("kioskOn").onclick=function(){ if(bridge&&bridge.lock){bridge.lock();msg("Tablet bloqueado nesta app.")} else msg("Só disponível na app Android."); };
+  $("kioskOff").onclick=function(){ if(bridge&&bridge.unlock){bridge.unlock();msg("Tablet desbloqueado.")} else msg("Só disponível na app Android."); };
+
+  document.addEventListener("contextmenu",function(e){e.preventDefault()});
+})();
+</script>
+</body>
+</html>
