@@ -71,6 +71,10 @@
   #why .btn,#cmt .btn{font-size:max(18px,calc(var(--u)*2.6));padding:.8em 2em}
   #whyGo{opacity:.55} #whyGo.ready{opacity:1}
   .skip{appearance:none;border:0;background:none;color:var(--muted);font-weight:700;text-decoration:underline;font-size:max(15px,calc(var(--u)*2.2));padding:10px 20px}
+  .back{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));appearance:none;
+    border:2px solid var(--line);background:var(--paper);color:var(--wine);border-radius:999px;font-weight:800;
+    font-size:max(16px,calc(var(--u)*2.2));padding:.55em 1.1em;min-height:44px;cursor:pointer;z-index:2}
+  .back:active{transform:scale(.95)}
   .timer{width:min(50%,420px);height:5px;border-radius:5px;background:var(--line);overflow:hidden}
   .timer i{display:block;height:100%;width:100%;background:var(--gold)}
   .done svg{width:calc(var(--u)*16);height:calc(var(--u)*16)}
@@ -128,6 +132,7 @@
 
 <!-- follow-up -->
 <div class="ov" id="why">
+  <button class="back" id="whyBack">← Voltar</button>
   <h2 id="whyQ">O que mais gostou?</h2>
   <p>Pode escolher várias opções (opcional)</p>
   <div class="chips" id="chips"></div>
@@ -139,7 +144,8 @@
 </div>
 
 <!-- comment -->
-<div class="ov" id="cmt" style="justify-content:flex-start;padding-top:calc(var(--u)*5)">
+<div class="ov" id="cmt" style="justify-content:flex-start;padding-top:max(76px,calc(var(--u)*8))">
+  <button class="back" id="cmtBack">← Voltar</button>
   <h2 id="cmtQ">Quer deixar um comentário?</h2>
   <p id="cmtP">Opcional.</p>
   <textarea id="cmtTxt" maxlength="500" placeholder="Escreva aqui…"></textarea>
@@ -255,6 +261,7 @@
     var c=$("chips"); c.innerHTML="";
     list.forEach(function(it){
       var b=document.createElement("button");b.className="chip";b.innerHTML="<em>"+it[0]+"</em>"+it[1];b.dataset.v=it[1];
+      if(pending&&pending.why&&pending.why.indexOf(it[1])>=0) b.classList.add("on");
       b.onclick=function(){buzz();b.classList.toggle("on");syncGo();startBar()};
       c.appendChild(b);
     });
@@ -268,6 +275,9 @@
     clearTimeout(whyT); whyT=setTimeout(next,15000); /* 15s sem tocar: continua sozinho */
   }
   $("whyGo").onclick=next;
+  /* Voltar: das opções para as caras (anula a avaliação); do comentário para as opções */
+  $("whyBack").onclick=function(){clearTimeout(whyT);pending=null;reset()};
+  $("cmtBack").onclick=function(){clearTimeout(cmtT);try{$("cmtTxt").blur()}catch(e){}if(pending)openWhy(pending.r)};
   $("whySkip").onclick=function(){[].forEach.call($("chips").children,function(c){c.classList.remove("on")});next()};
   /* after the reason: comment screen only for "Precisa melhorar" */
   var cmtT=null;
