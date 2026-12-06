@@ -57,7 +57,8 @@
   /* overlays */
   .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2.4);
     text-align:center;padding:calc(var(--u)*4);background:var(--bg);z-index:5}
-  .ov.show{display:flex;animation:in .25s ease}
+  .ov.show{display:flex;animation:in .2s ease}
+  .ov.show.instant{animation:none}
   @keyframes in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
   .ov h2{margin:0;font-family:Georgia,serif;color:var(--wine);font-size:max(24px,calc(var(--u)*5))}
   .ov p{margin:0;color:var(--muted);font-size:max(15px,calc(var(--u)*2.4))}
@@ -487,7 +488,9 @@
 
   /* flow: tap face -> optional one-tap reason -> thanks -> reset */
   var busy=false,pending=null,backT=null;
-  function show(id){["why","cmt","thanks","pinOv","admin"].forEach(function(x){$(x).classList.toggle("show",x===id)})}
+  /* ao passar de um ecrã para outro, o novo aparece logo (sem deixar ver o ecrã principal por baixo) */
+  function show(id){var ids=["why","cmt","thanks","pinOv","admin"],from=ids.some(function(x){return $(x).classList.contains("show")});
+    ids.forEach(function(x){var el=$(x);if(x===id){el.classList.toggle("instant",from);el.classList.add("show")}else el.classList.remove("show","instant")})}
   function vote(o,el){
     if(busy) return; busy=true; buzz();
     el.classList.add("hit");
