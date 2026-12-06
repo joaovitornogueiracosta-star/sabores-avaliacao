@@ -84,8 +84,6 @@
   #why,#cmt{padding-top:max(72px,calc(var(--u)*8));overflow-y:auto}
   #why{justify-content:safe center}
   #why h2,#cmt h2{font-size:max(22px,calc(var(--u)*4.4));max-width:calc(100% - 20px);text-wrap:balance}
-  .timer{width:min(50%,420px);height:5px;border-radius:5px;background:var(--line);overflow:hidden}
-  .timer i{display:block;height:100%;width:100%;background:var(--gold)}
   .done svg{width:calc(var(--u)*16);height:calc(var(--u)*16)}
   .done svg circle{stroke-dasharray:300;stroke-dashoffset:300;animation:draw .6s ease forwards}
   .done svg path{stroke-dasharray:80;stroke-dashoffset:80;animation:draw .4s .45s ease forwards}
@@ -332,7 +330,6 @@
     <button class="btn" id="whyGo">Continuar</button>
     <button class="skip" id="whySkip">Saltar</button>
   </div>
-  <div class="timer"><i id="whyBar"></i></div>
 </div>
 
 <!-- comment -->
@@ -489,7 +486,7 @@
   });
 
   /* flow: tap face -> optional one-tap reason -> thanks -> reset */
-  var busy=false,pending=null,whyT=null,backT=null;
+  var busy=false,pending=null,backT=null;
   function show(id){["why","cmt","thanks","pinOv","admin"].forEach(function(x){$(x).classList.toggle("show",x===id)})}
   function vote(o,el){
     if(busy) return; busy=true; buzz();
@@ -504,46 +501,49 @@
     list.forEach(function(it){
       var b=document.createElement("button");b.className="chip";b.innerHTML="<em>"+it[0]+"</em>"+it[1];b.dataset.v=it[1];
       if(pending&&pending.why&&pending.why.indexOf(it[1])>=0) b.classList.add("on");
-      b.onclick=function(){buzz();b.classList.toggle("on");syncGo();startBar()};
+      b.onclick=function(){buzz();b.classList.toggle("on");syncGo()};
       c.appendChild(b);
     });
-    syncGo(); show("why"); startBar();
+    syncGo(); show("why");
   }
   function picked(){return [].filter.call($("chips").children,function(c){return c.classList.contains("on")}).map(function(c){return c.dataset.v})}
   function syncGo(){$("whyGo").classList.toggle("ready",picked().length>0)}
-  function startBar(){
-    var bar=$("whyBar");bar.style.transition="none";bar.style.width="100%";
-    requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transition="width 10s linear";bar.style.width="0%"})});
-    clearTimeout(whyT); whyT=setTimeout(next,15000); /* 15s sem tocar: continua sozinho */
-  }
   $("whyGo").onclick=next;
   /* Voltar: das opções para as caras (anula a avaliação); do comentário para as opções */
-  $("whyBack").onclick=function(){clearTimeout(whyT);pending=null;reset()};
-  $("cmtBack").onclick=function(){clearTimeout(cmtT);try{$("cmtTxt").blur()}catch(e){}if(pending)openWhy(pending.r)};
+  $("whyBack").onclick=function(){pending=null;reset()};
+  $("cmtBack").onclick=function(){try{$("cmtTxt").blur()}catch(e){}if(pending)openWhy(pending.r)};
   $("whySkip").onclick=function(){[].forEach.call($("chips").children,function(c){c.classList.remove("on")});next()};
   /* after the reason: comment screen only for "Precisa melhorar" */
-  var cmtT=null;
   function next(){
-    clearTimeout(whyT); if(!pending) return;
+    if(!pending) return;
     pending.why=picked();
     var f=FLOW[pending.r];
     $("cmtQ").textContent=f.cq; $("cmtP").textContent=f.cp; $("cmtTxt").value="";
-    show("cmt"); armCmt();
+    show("cmt");
   }
-  function armCmt(){clearTimeout(cmtT);cmtT=setTimeout(commit,30000)} /* gives up if nobody touches it */
-  $("cmtTxt").addEventListener("input",armCmt);
-  $("cmtTxt").addEventListener("focus",armCmt);
   $("cmtSend").onclick=function(){var t=$("cmtTxt").value.trim(); if(t&&pending) pending.c=t; commit()};
   $("cmtSkip").onclick=commit;
   function commit(){
-    clearTimeout(whyT); clearTimeout(cmtT); try{$("cmtTxt").blur()}catch(e){}
+    try{$("cmtTxt").blur()}catch(e){}
     if(!pending) return;
     var v=load(); v.push(pending); save(v);
     $("thanksMsg").textContent=FLOW[pending.r].thanks;
     pending=null; show("thanks");
     clearTimeout(backT); backT=setTimeout(reset,3500);
   }
-  function reset(){show(null);busy=false}
+  function reset(){show(null);busy=false;pending=null;try{$("cmtTxt").blur()}catch(e){}}
+  /* 1 minuto sem tocar no ecrã: volta ao ecrã principal.
+     Se o cliente já tinha escolhido uma cara, essa avaliação fica guardada (com as opções e o texto já escritos). */
+  var idleT=null;
+  function idle(){
+    if(pending){var c=$("cmtTxt").value.trim();if($("cmt").classList.contains("show")&&c)pending.c=c;
+      if($("why").classList.contains("show"))pending.why=picked();
+      var v=load();v.push(pending);save(v)}
+    clearTimeout(backT);reset();
+  }
+  function poke(){clearTimeout(idleT);idleT=setTimeout(idle,60000)}
+  ["pointerdown","keydown","input","scroll","touchstart"].forEach(function(ev){document.addEventListener(ev,poke,{capture:true,passive:true})});
+  poke();
   $("thanks").onclick=function(){clearTimeout(backT);reset()};
 
   /* hidden admin: hold top-left 3s */
