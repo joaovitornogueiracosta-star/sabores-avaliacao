@@ -122,8 +122,8 @@
   @media (max-width:820px){.c6{grid-column:span 12}.c3{grid-column:span 6}}
   .kpi b{display:block;font-size:32px;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
   .kpi span{font-size:14px;color:var(--muted)}
-  .stars{position:relative;display:block;width:max-content;margin-top:4px;font-size:30px;line-height:1.1;letter-spacing:2px;color:#e6dcc9;white-space:nowrap}
-  .stars i{font-style:normal;position:absolute;top:0;left:0;bottom:0;overflow:hidden;color:#e0a526}
+  .stars{display:flex;gap:4px;margin-top:6px}
+  .stars svg{width:30px;height:30px;display:block}
   .kpi .avgn{display:block;font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
   .kpi .avgn small{font-size:14px;font-weight:600;color:var(--muted)}
   .kpi em{display:block;font-style:normal;font-size:13px;margin-top:4px;color:var(--muted)}
@@ -458,6 +458,13 @@
   function inP(v,p){return v.filter(function(x){return x.t>=+p[0]&&x.t<+p[1]})}
   function stats(v){var c={1:0,2:0,3:0,4:0};v.forEach(function(x){c[x.r]++});var n=v.length;
     return {n:n,c:c,sat:n?(c[4]+c[3])/n*100:0,avg:n?v.reduce(function(s,x){return s+x.r},0)/n:0,cm:v.filter(function(x){return x.c}).length}}
+  /* 4 estrelas, arredondadas à meia estrela mais próxima (2,86 → 3; 2,6 → 2,5) */
+  function stars(avg){
+    var r=Math.round(avg*2)/2,P="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z",h="";
+    for(var i=1;i<=4;i++){var f=r>=i?1:r>=i-.5?.5:0;
+      h+='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="sc'+i+'"><rect width="'+(24*f)+'" height="24"/></clipPath></defs><path d="'+P+'" fill="#e6dcc9"/><path d="'+P+'" fill="#e0a526" clip-path="url(#sc'+i+')"/></svg>'}
+    return '<div class="stars" role="img" aria-label="'+r+' de 4 estrelas">'+h+'</div>';
+  }
   function openAdmin(){busy=true;show("admin");$("demoBtn").style.display=bridge?"none":"";render()}
   function msg(t){$("admMsg").textContent=t;setTimeout(function(){$("admMsg").textContent=""},4000)}
   function rows(map,color,base){
@@ -479,7 +486,7 @@
     function kpi(b,l,d){return '<div class="card c3 kpi"><span>'+l+'</span><b>'+b+'</b>'+d+'</div>'}
     $("kpis").innerHTML=kpi(s.n,"Avaliações",ps?delta(s.n,ps.n):"")+
       kpi(s.n?Math.round(s.sat)+"%":"–","Satisfeitos (Excelente + Bom)",ps&&s.n?delta(Math.round(s.sat),Math.round(ps.sat)," pp"):"")+
-      '<div class="card c3 kpi"><span>Média</span>'+(s.n?'<div class="stars" aria-hidden="true">★★★★<i style="width:'+(s.avg/4*100)+'%">★★★★</i></div><b class="avgn">'+s.avg.toFixed(2).replace(".",",")+' <small>de 4</small></b>':'<b>–</b>')+(ps&&s.n?delta(s.avg,ps.avg,"",2).replace(".",","):"")+'</div>'+
+      '<div class="card c3 kpi"><span>Média</span>'+(s.n?stars(s.avg)+'<b class="avgn">'+s.avg.toFixed(2).replace(".",",")+' <small>de 4</small></b>':'<b>–</b>')+(ps&&s.n?delta(s.avg,ps.avg,"",2).replace(".",","):"")+'</div>'+
       kpi(s.cm,"Comentários",ps?delta(s.cm,ps.cm):"");
     /* screen 1 */
     $("s1sub").textContent=s.n?s.n+" avaliações":"Ainda não há avaliações neste período.";
