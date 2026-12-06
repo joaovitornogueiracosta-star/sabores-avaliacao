@@ -9,6 +9,7 @@ import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -46,6 +47,12 @@ class MainActivity : Activity() {
             addJavascriptInterface(Bridge(), "AndroidKiosk")
         }
         setContentView(web)
+        // Encolhe a página quando o teclado aparece, para a caixa de comentário não ficar tapada.
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(0, 0, 0, ime)
+            insets
+        }
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         hideBars()
     }

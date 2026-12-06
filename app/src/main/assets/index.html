@@ -73,6 +73,12 @@
   .done svg path{stroke-dasharray:80;stroke-dashoffset:80;animation:draw .4s .45s ease forwards}
   @keyframes draw{to{stroke-dashoffset:0}}
 
+  textarea{width:min(100%,calc(var(--u)*100));min-height:max(90px,calc(var(--u)*16));resize:none;border:2px solid var(--line);border-radius:16px;
+    padding:14px 16px;font:inherit;font-size:max(16px,calc(var(--u)*2.4));color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text;outline:none}
+  textarea:focus{border-color:var(--wine)}
+  #cmt .btn{font-size:max(18px,calc(var(--u)*2.6));padding:.8em 2em}
+  .cm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px}
+  .cm small{display:block;color:var(--muted);margin-bottom:4px}
   /* pin + admin */
   .dots{display:flex;gap:14px}.dots span{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--wine)}.dots .f{background:var(--wine)}
   .pad{display:grid;grid-template-columns:repeat(3,min(76px,11vh));gap:min(12px,2vh)}
@@ -124,6 +130,17 @@
   <div class="timer"><i id="whyBar"></i></div>
 </div>
 
+<!-- comment -->
+<div class="ov" id="cmt" style="justify-content:flex-start;padding-top:calc(var(--u)*5)">
+  <h2>Quer deixar um comentário?</h2>
+  <p>Escreva o que aconteceu ou o que podemos fazer melhor (opcional).</p>
+  <textarea id="cmtTxt" maxlength="500" placeholder="Escreva aqui…"></textarea>
+  <div class="row" style="justify-content:center;gap:14px">
+    <button class="btn" id="cmtSend">Enviar</button>
+    <button class="btn ghost" id="cmtSkip">Não, obrigado</button>
+  </div>
+</div>
+
 <!-- thanks -->
 <div class="ov done" id="thanks">
   <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--g4)" stroke-width="6"/><path d="M30 52l13 13 27-29" fill="none" stroke="var(--g4)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -155,6 +172,8 @@
     <div><h3>O que mais gostam</h3><div class="box" id="likes"></div></div>
     <div><h3>O que melhorar</h3><div class="box" id="reasons"></div></div>
   </div>
+  <h3>Comentários</h3>
+  <div id="comments"></div>
   <h3>Por dia</h3>
   <table id="days"></table>
   <h3>Definições</h3>
@@ -180,6 +199,13 @@
   ];
   var LIKES=[["🍲","Comida"],["🙋","Atendimento"],["⚡","Rapidez"],["💶","Preço"],["🏡","Ambiente"],["🎵","Música"],["🥘","Quantidade"],["✨","Limpeza"]];
   var FIX=[["🍲","Comida"],["🙋","Atendimento"],["⏱️","Tempo de espera"],["💶","Preço"],["🔊","Ruído / Ambiente"],["🧼","Limpeza"],["🥘","Quantidade"],["🌡️","Temperatura"]];
+  /* what each face does next */
+  var FLOW={
+    4:{q:"Ótimo! O que mais gostou?",list:"likes",thanks:"Ficamos muito contentes! Volte sempre."},
+    3:{q:"Obrigado! O que faltou para ser Excelente?",list:"fix",thanks:"Obrigado! Vamos fazer para que da próxima seja Excelente."},
+    2:{q:"O que podemos fazer melhor?",list:"fix",thanks:"Obrigado pela sinceridade — vamos melhorar."},
+    1:{q:"Diga-nos o que temos de melhorar",list:"fix",comment:true,thanks:"Lamentamos a sua experiência. Obrigado por nos ajudar a melhorar."}
+  };
   var KEY="sda_votes_v1", PINKEY="sda_pin_v1", bridge=window.AndroidKiosk||null, mem=[];
   function $(id){return document.getElementById(id)}
   function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return mem}}
@@ -208,7 +234,7 @@
 
   /* flow: tap face -> optional one-tap reason -> thanks -> reset */
   var busy=false,pending=null,whyT=null,backT=null;
-  function show(id){["why","thanks","pinOv","admin"].forEach(function(x){$(x).classList.toggle("show",x===id)})}
+  function show(id){["why","cmt","thanks","pinOv","admin"].forEach(function(x){$(x).classList.toggle("show",x===id)})}
   function vote(o,el){
     if(busy) return; busy=true; buzz();
     el.classList.add("hit");
@@ -216,26 +242,39 @@
     setTimeout(function(){el.classList.remove("hit");openWhy(o.id)},380);
   }
   function openWhy(r){
-    var good=r>=3, list=good?LIKES:FIX;
-    $("whyQ").textContent=good?"Ótimo! O que mais gostou?":"Lamentamos. O que podemos melhorar?";
+    var f=FLOW[r], list=f.list==="likes"?LIKES:FIX;
+    $("whyQ").textContent=f.q;
     var c=$("chips"); c.innerHTML="";
     list.forEach(function(it){
       var b=document.createElement("button");b.className="chip";b.innerHTML="<em>"+it[0]+"</em>"+it[1];
-      b.onclick=function(){buzz();pending.why=[it[1]];commit()};
+      b.onclick=function(){buzz();pending.why=[it[1]];next()};
       c.appendChild(b);
     });
     show("why");
     var bar=$("whyBar");bar.style.transition="none";bar.style.width="100%";
     requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transition="width 10s linear";bar.style.width="0%"})});
-    clearTimeout(whyT); whyT=setTimeout(commit,10000);
+    clearTimeout(whyT); whyT=setTimeout(next,10000);
   }
-  $("whySkip").onclick=commit;
-  function commit(){
+  $("whySkip").onclick=next;
+  /* after the reason: comment screen only for "Precisa melhorar" */
+  var cmtT=null;
+  function next(){
     clearTimeout(whyT); if(!pending) return;
+    if(FLOW[pending.r].comment){ $("cmtTxt").value=""; show("cmt"); armCmt(); }
+    else commit();
+  }
+  function armCmt(){clearTimeout(cmtT);cmtT=setTimeout(commit,45000)} /* gives up if nobody touches it */
+  $("cmtTxt").addEventListener("input",armCmt);
+  $("cmtTxt").addEventListener("focus",armCmt);
+  $("cmtSend").onclick=function(){var t=$("cmtTxt").value.trim(); if(t&&pending) pending.c=t; commit()};
+  $("cmtSkip").onclick=commit;
+  function commit(){
+    clearTimeout(whyT); clearTimeout(cmtT); try{$("cmtTxt").blur()}catch(e){}
+    if(!pending) return;
     var v=load(); v.push(pending); save(v);
-    $("thanksMsg").textContent= pending.r>=3?"Ficamos muito contentes. Volte sempre!":"Obrigado pela sinceridade — vamos melhorar.";
+    $("thanksMsg").textContent=FLOW[pending.r].thanks;
     pending=null; show("thanks");
-    clearTimeout(backT); backT=setTimeout(reset,3000);
+    clearTimeout(backT); backT=setTimeout(reset,3500);
   }
   function reset(){show(null);busy=false}
   $("thanks").onclick=function(){clearTimeout(backT);reset()};
@@ -277,6 +316,7 @@
   function fmtDay(k){var p=k.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
   function openAdmin(){busy=true;show("admin");render()}
   function msg(t){$("admMsg").textContent=t;setTimeout(function(){$("admMsg").textContent=""},4000)}
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function bars(map,color){
     var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]}),mx=ks.length?map[ks[0]]:1;
     return ks.length?ks.map(function(k){return '<div class="dr"><span>'+k+'</span><div class="dt"><i style="width:'+(map[k]/mx*100)+'%;background:'+color+'"></i></div><span>'+map[k]+'</span></div>'}).join(""):'<span style="color:var(--muted)">Sem respostas neste período.</span>';
@@ -292,6 +332,10 @@
       return '<div class="dr"><span>'+o.label+'</span><div class="dt"><i style="width:'+p+'%;background:'+o.color+'"></i></div><span>'+cnt[o.id]+' ('+Math.round(p)+'%)</span></div>'}).join("");
     var lk={},fx={};v.forEach(function(x){(x.why||[]).forEach(function(w){var m=x.r>=3?lk:fx;m[w]=(m[w]||0)+1})});
     $("likes").innerHTML=bars(lk,"var(--g4)");$("reasons").innerHTML=bars(fx,"var(--wine)");
+    var cs=v.filter(function(x){return x.c}).sort(function(a,b){return b.t-a.t});
+    var lb={4:"Excelente",3:"Bom",2:"Razoável",1:"Precisa melhorar"};
+    $("comments").innerHTML=cs.length?cs.map(function(x){var d=new Date(x.t);
+      return '<div class="cm"><small>'+fmtDay(dayKey(x.t))+' '+d.toTimeString().slice(0,5)+' · '+lb[x.r]+((x.why||[]).length?' · '+esc(x.why.join(", ")):'')+'</small>'+esc(x.c)+'</div>'}).join(""):'<div class="box" style="color:var(--muted)">Sem comentários neste período.</div>';
     var by={};v.forEach(function(x){var d=dayKey(x.t);by[d]=by[d]||{1:0,2:0,3:0,4:0};by[d][x.r]++});
     var ks=Object.keys(by).sort().reverse();
     $("days").innerHTML='<tr><th>Dia</th><th>Excelente</th><th>Bom</th><th>Razoável</th><th>Melhorar</th><th>Total</th></tr>'+
@@ -303,9 +347,9 @@
     if(b.dataset.c){save([]);render();b.textContent="Apagar dados";delete b.dataset.c;msg("Dados apagados.")}
     else{b.dataset.c="1";b.textContent="Toque outra vez para confirmar";setTimeout(function(){b.textContent="Apagar dados";delete b.dataset.c},4000)}};
   $("exportBtn").onclick=function(){
-    var lbl={4:"Excelente",3:"Bom",2:"Razoável",1:"Precisa melhorar"},rows=[["Data","Hora","Avaliação","Pontuação (1-4)","Motivo"]];
-    load().forEach(function(x){var d=new Date(x.t);rows.push([fmtDay(dayKey(x.t)),d.toTimeString().slice(0,5),lbl[x.r],x.r,(x.why||[]).join(" | ")])});
-    var csv="﻿"+rows.map(function(r){return r.map(function(c){c=String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(";")}).join("\r\n");
+    var lbl={4:"Excelente",3:"Bom",2:"Razoável",1:"Precisa melhorar"},rows=[["Data","Hora","Avaliação","Pontuação (1-4)","Motivo","Comentário"]];
+    load().forEach(function(x){var d=new Date(x.t);rows.push([fmtDay(dayKey(x.t)),d.toTimeString().slice(0,5),lbl[x.r],x.r,(x.why||[]).join(" | "),x.c||""])});
+    var csv="﻿"+rows.map(function(r){return r.map(function(c){c=String(c);return /[;"\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(";")}).join("\r\n");
     var name="avaliacoes_sabores_davo_"+dayKey(Date.now())+".csv";
     if(bridge&&bridge.saveCsv){msg(bridge.saveCsv(name,csv));return}
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();msg("Ficheiro exportado.");
