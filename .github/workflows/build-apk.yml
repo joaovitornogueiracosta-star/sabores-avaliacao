@@ -19,7 +19,14 @@ jobs:
           gradle-version: '8.14.3'
       - name: Stamp version
         run: sed -i "s/__VERSION__/1.0.${{ github.run_number }}/g" app/src/main/assets/index.html
+      - name: Decode signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/sda.jks"; echo "KS_FILE=$RUNNER_TEMP/sda.jks" >> "$GITHUB_ENV"; echo "Chave fixa encontrada"; else echo "::warning::Sem chave fixa (segredo KEYSTORE_B64): o APK usa uma chave temporária e pode não instalar por cima da versão anterior."; fi
       - name: Build
+        env:
+          KS_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle :app:assembleDebug --no-daemon -PvCode=${{ github.run_number }} -PvName=1.0.${{ github.run_number }}
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk SaboresAvaliacao.apk

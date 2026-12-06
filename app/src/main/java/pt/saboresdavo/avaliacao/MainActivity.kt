@@ -4,11 +4,15 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.content.ContentValues
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.view.ViewCompat
@@ -23,6 +27,7 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("kiosk", Context.MODE_PRIVATE) }
     /* fica true quando o admin desbloqueia; volta a bloquear só quando a app for aberta de novo */
     private var unlockedByAdmin = false
+    private var fileCb: ValueCallback<Array<Uri>>? = null
 
     private fun autoLock() = prefs.getBoolean("autolock", true)
 
@@ -64,6 +69,15 @@ class MainActivity : Activity() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest) =
                     request.url.host != "appassets.androidplatform.net" // não sai da app
             }
+            // Permite escolher um ficheiro (restaurar cópia de segurança).
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(view: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                    fileCb?.onReceiveValue(null)
+                    fileCb = cb
+                    val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
+                    return try { startActivityForResult(i, 42); true } catch (_: Exception) { fileCb = null; false }
+                }
+            }
             addJavascriptInterface(Bridge(), "AndroidKiosk")
         }
         setContentView(web)
@@ -75,6 +89,16 @@ class MainActivity : Activity() {
         }
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         hideBars()
+    }
+
+    @Deprecated("Activity simples")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 42) {
+            fileCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            fileCb = null
+        }
     }
 
     private fun hideBars() {
@@ -105,6 +129,27 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setAutoLock(on: Boolean) { prefs.edit().putBoolean("autolock", on).apply() }
+
+        /* Cópia de segurança automática em Transferências/SaboresAvaliacao/avaliacoes_backup.json */
+        @JavascriptInterface
+        fun saveBackup(json: String): Boolean = try {
+            val bytes = json.toByteArray(Charsets.UTF_8)
+            var ok = false
+            prefs.getString("backupUri", null)?.let { saved ->
+                try { contentResolver.openOutputStream(Uri.parse(saved), "wt")?.use { it.write(bytes); ok = true } } catch (_: Exception) {}
+            }
+            if (!ok) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, "avaliacoes_backup.json")
+                    put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/SaboresAvaliacao/")
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("sem acesso")
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) }
+                prefs.edit().putString("backupUri", uri.toString()).apply()
+            }
+            true
+        } catch (_: Exception) { false }
 
         @JavascriptInterface
         fun saveCsv(name: String, content: String): String = try {
