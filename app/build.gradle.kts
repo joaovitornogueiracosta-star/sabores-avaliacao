@@ -11,8 +11,8 @@ android {
         applicationId = "pt.saboresdavo.avaliacao"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (project.findProperty("vCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("vName") as String?) ?: "1.0"
     }
 
     buildTypes {
