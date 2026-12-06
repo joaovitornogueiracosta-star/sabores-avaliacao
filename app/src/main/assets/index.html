@@ -28,7 +28,9 @@
   .name small{display:block;font-family:system-ui,sans-serif;font-weight:600;letter-spacing:.25em;color:var(--gold);font-size:max(9px,calc(var(--u)*1.2))}
   .top{display:grid;grid-template-columns:1fr auto 1fr;padding-block:calc(var(--u)*1)}
   .top .right{display:flex;align-items:center;justify-content:flex-end}
-  .logo{grid-column:2;height:max(60px,calc(var(--u)*12));width:auto;display:block;width:auto;aspect-ratio:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+  .brand{grid-column:2;display:flex;align-items:center;gap:calc(var(--u)*2)}
+  .name{font-size:max(20px,calc(var(--u)*3.8));line-height:1.05;white-space:nowrap}
+  .logo{height:max(60px,calc(var(--u)*12));width:auto;display:block;width:auto;aspect-ratio:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
   .tag{margin-left:auto;font-family:Georgia,serif;font-style:italic;color:#f1dcb0;font-size:max(14px,calc(var(--u)*2.4))}
 
   /* main */
@@ -194,6 +196,7 @@
 <div class="app">
   <div class="hot" id="hot" aria-hidden="true"></div>
   <header class="top">
+    <div class="brand">
     <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Restaurante Sabores d'Avó · Aposta Certa">
   <defs>
     <radialGradient id="lgDisc" cx="50%" cy="50%" r="50%">
@@ -309,6 +312,8 @@
     <ellipse cx="246" cy="276" rx="6" ry="2.6" transform="rotate(-25 246 276)"/>
   </g>
 </svg>
+    <div class="name"><small>RESTAURANTE</small>Sabores d'Avó</div>
+    </div>
     <div class="right"><div class="tag">A Posta Certa</div>
     <button class="adminbtn" id="adminBtn" aria-label="Área reservada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
   </header>
@@ -463,9 +468,9 @@
   /* cópia de segurança automática num ficheiro do tablet (sobrevive a desinstalar a app) */
   var bkT=null;
   function backupSoon(){if(!(bridge&&bridge.saveBackup))return;clearTimeout(bkT);bkT=setTimeout(backupNow,1500)}
-  function backupNow(){try{return bridge.saveBackup(JSON.stringify({app:"sabores-avaliacao",v:1,exported:Date.now(),votes:load()}))}catch(e){return false}}
+  function backupNow(){try{return bridge.saveBackup(JSON.stringify({app:"sabores-avaliacao",v:2,exported:Date.now(),pin:getPin(),votes:load()}))}catch(e){return false}}
   function getPin(){try{return localStorage.getItem(PINKEY)||"1234"}catch(e){return "1234"}}
-  function setPin(p){try{localStorage.setItem(PINKEY,p)}catch(e){}}
+  function setPin(p){try{localStorage.setItem(PINKEY,p)}catch(e){}backupSoon()}
   function buzz(){try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
 
   /* flat, friendly faces */
@@ -786,7 +791,8 @@
     rd.onload=function(){try{var d=JSON.parse(rd.result),arr=Array.isArray(d)?d:d.votes;if(!Array.isArray(arr))throw 0;
         var v=load(),have={};v.forEach(function(x){have[x.t]=1});var n=0;
         arr.forEach(function(x){if(x&&typeof x.t==="number"&&x.r>=1&&x.r<=4&&!have[x.t]){v.push(x);have[x.t]=1;n++}});
-        v.sort(function(a,b){return a.t-b.t});save(v);render();msg(n?n+" avaliações restauradas.":"Nada de novo: essas avaliações já estavam na app.")}
+        var pinTxt="";if(d&&typeof d.pin==="string"&&/^\d{4}$/.test(d.pin)&&d.pin!==getPin()){setPin(d.pin);pinTxt=" PIN recuperado."}
+        v.sort(function(a,b){return a.t-b.t});save(v);render();msg((n?n+" avaliações restauradas.":"Nada de novo: essas avaliações já estavam na app.")+pinTxt)}
       catch(e){msg("Este ficheiro não é uma cópia de segurança válida.")}};
     rd.readAsText(f)};
   $("restoreBtn").onclick=function(){var ts=load().filter(function(x){return x.del}).map(function(x){return x.t});setDel(ts,false);msg(ts.length+" avaliações recuperadas.")};
